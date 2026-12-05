@@ -57,7 +57,10 @@ namespace KillSwitch
         {
             string ps = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
             StringBuilder args = new StringBuilder();
-            args.Append("$m=New-Object IO.MemoryStream; [Console]::OpenStandardInput().CopyTo($m); $s=[Text.Encoding]::UTF8.GetString($m.ToArray()); & ([scriptblock]::Create($s)) -Action ");
+            // Framework StreamWriter can prefix redirected stdin with a UTF-8 BOM
+            // when the parent console uses UTF-8. A BOM inside a string prevents
+            // Windows PowerShell from recognizing the leading param block.
+            args.Append("$m=New-Object IO.MemoryStream; [Console]::OpenStandardInput().CopyTo($m); $s=[Text.Encoding]::UTF8.GetString($m.ToArray()).TrimStart([char]0xFEFF); & ([scriptblock]::Create($s)) -Action ");
             args.Append(action);
             if (!string.IsNullOrEmpty(trustedGuid)) args.Append(" -TrustedGuid '" + trustedGuid + "'");
             if (!string.IsNullOrEmpty(serverIp))

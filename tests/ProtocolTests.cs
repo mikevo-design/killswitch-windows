@@ -9,6 +9,14 @@ class ProtocolTests
         RunResult result = Engine.Run("On", "203.0.113.42,203.0.113.43");
         Check(result.Ok && result.On && result.HasState, "PowerShell IPC result");
         Check(result.Ip == "203.0.113.42,203.0.113.43", "IP argument round trip; received: [" + result.Ip + "]; fixture: " + result.Adapters);
+        System.Text.Encoding inputEncoding = Console.InputEncoding;
+        try
+        {
+            Console.InputEncoding = new System.Text.UTF8Encoding(true);
+            RunResult utf8Input = Engine.Run("On", "203.0.113.42,203.0.113.43");
+            Check(utf8Input.Ok && utf8Input.Ip == "203.0.113.42,203.0.113.43", "UTF-8 stdin preamble preserves parameter binding");
+        }
+        finally { Console.InputEncoding = inputEncoding; }
         Check(result.Tunnel == "Тестовый VPN", "UTF-8 round trip");
         result = Engine.Run("Off", null);
         Check(!result.Ok && result.Error.StartsWith("Проверка ошибки"), "Error and exit code round trip");
@@ -34,6 +42,6 @@ class ProtocolTests
             Check(L.Error("KS:invalidIp:bad-address").Contains("bad-address"), "Error parameter preserved: " + language);
             Check(L.T("help").Length > 100, "Help translated: " + language);
         }
-        Console.WriteLine("PASS: 28 protocol and localization checks with inert embedded script.");
+        Console.WriteLine("PASS: 29 protocol and localization checks with inert embedded script.");
     }
 }
