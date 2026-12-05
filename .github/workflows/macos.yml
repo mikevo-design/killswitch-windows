@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15
     defaults:
       run:
         working-directory: macos
@@ -12,7 +12,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: swift test
       - name: Parse PF fixture without loading rules
-        run: sudo /sbin/pfctl -nf Fixtures/expected.pf
+        run: |
+          sed 's/utun4/lo0/g' Fixtures/expected.pf > "$RUNNER_TEMP/killswitch-syntax.pf"
+          sudo /sbin/pfctl -nf "$RUNNER_TEMP/killswitch-syntax.pf"
       - run: bash build.sh
       - name: Validate bundle
         run: |
