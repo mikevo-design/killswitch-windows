@@ -18,4 +18,10 @@ final class PolicyTests: XCTestCase {
         XCTAssertFalse(Policy.hasParentAnchor("# anchor \"com.apple/*\" all"))
         XCTAssertFalse(Policy.hasParentAnchor("anchor \"other/*\" all"))
     }
+    func testParserFixtureMatchesGeneratedPolicy() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let fixture = try String(contentsOf: root.appendingPathComponent("Fixtures/expected.pf"), encoding: .utf8)
+        let generated = try Policy(tunnel: "utun4", endpoint: "203.0.113.42").rules
+        XCTAssertEqual(fixture.trimmingCharacters(in: .whitespacesAndNewlines), generated.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
 }

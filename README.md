@@ -11,6 +11,8 @@
 
 [Русский](docs/README.ru.md) · [Download](https://github.com/mikevo-design/killswitch-windows/releases) · [Changelog](CHANGELOG.md)
 
+An experimental native macOS port is in [macos](macos/README.md). It is not part of the Windows release and is not verified for leak protection.
+
 Kill Switch uses Windows Firewall to block direct internet connections outside a selected VPN adapter. A background service keeps the rules active when the window is closed and reapplies them after network changes.
 
 **Public preview. IPv6 leak blocking has not been tested on a working IPv6 connection. New-adapter detection has a delay.** See [limitations](#limitations) before relying on it.
