@@ -8,7 +8,7 @@ class ProtocolTests
     {
         RunResult result = Engine.Run("On", "203.0.113.42,203.0.113.43");
         Check(result.Ok && result.On && result.HasState, "PowerShell IPC result");
-        Check(result.Ip == "203.0.113.42,203.0.113.43", "IP argument round trip");
+        Check(result.Ip == "203.0.113.42,203.0.113.43", "IP argument round trip; received: [" + result.Ip + "]");
         Check(result.Tunnel == "Тестовый VPN", "UTF-8 round trip");
         result = Engine.Run("Off", null);
         Check(!result.Ok && result.Error.StartsWith("Проверка ошибки"), "Error and exit code round trip");
