@@ -1,0 +1,25 @@
+name: macOS experimental
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: macos
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - name: Parse PF fixture without loading rules
+        run: sudo /sbin/pfctl -nf Fixtures/expected.pf
+      - run: bash build.sh
+      - name: Validate bundle
+        run: |
+          plutil -lint 'dist/Kill Switch.app/Contents/Info.plist'
+          codesign --verify --deep --strict 'dist/Kill Switch.app'
+          test -d 'dist/Kill Switch.app/Contents/Resources/KillSwitchMac_KillSwitchMac.bundle'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-experimental
+          path: macos/dist/*.zip
