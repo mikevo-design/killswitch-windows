@@ -1,0 +1,11 @@
+output/
+*.exe
+*.pdb
+*.log
+*.pending
+.vs/
+bin/
+obj/
+.local-archive/
+*.zip
+*.etag

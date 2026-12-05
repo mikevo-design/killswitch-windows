@@ -1,0 +1,83 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<strings language="zh">
+  <s key="auto">跟随 Windows</s>
+  <s key="language">界面语言</s>
+  <s key="tagline">切断泄漏，守住边界。</s>
+  <s key="check">检查</s>
+  <s key="remove">删除 Kill Switch 规则</s>
+  <s key="kicker">VPN 连接</s>
+  <s key="checking">正在检查保护状态</s>
+  <s key="checkingDetail">正在检查防火墙规则。</s>
+  <s key="server">请输入服务器 IP</s>
+  <s key="ipAccessible">VPN 服务器的 IPv4 地址</s>
+  <s key="checkingAction">正在检查…</s>
+  <s key="applying">正在应用…</s>
+  <s key="wait">请稍候…</s>
+  <s key="busyAccessible">操作正在进行，请等待完成。</s>
+  <s key="mascot">Obryv — Kill Switch 吉祥物</s>
+  <s key="about">关于此应用</s>
+  <s key="helpTitle">Kill Switch 的工作方式</s>
+  <s key="help">Kill Switch 限制所选 VPN 适配器之外的互联网访问。本地网络和 VPN 服务器仍可直接访问。
+
+选择 VPN 适配器，输入不含端口的服务器 IPv4 地址，然后开启保护。网络变化后，服务会重新应用规则。检测并非即时完成：新适配器可能在规则应用前发送流量。
+
+如果 VPN 创建了具有新 GUID 的适配器，请重新选择。应用不会仅凭名称信任它。
+
+关闭窗口会将其隐藏到系统托盘。退出界面不会删除规则或停止服务。请选择“关闭保护”来删除规则。
+
+VPN 状态表示适配器状态，并不代表已建立加密连接。诊断不会断开 VPN，也不能证明没有泄漏。尚未在可用的 IPv6 连接上测试 IPv6 泄漏阻止功能。</s>
+  <s key="example">例如：203.0.113.42</s>
+  <s key="newAdapter">新网络适配器尚无规则。请选择“恢复保护”。</s>
+  <s key="needIp">请输入 VPN 设置中的服务器 IPv4 地址，不含端口。</s>
+  <s key="invalidIp">无法识别地址：{0}。请使用 203.0.113.42 格式，不含端口。</s>
+  <s key="incomplete">保护不完整</s>
+  <s key="on">保护已开启</s>
+  <s key="off">保护已关闭</s>
+  <s key="onDetail">Kill Switch 会阻止 VPN 之外的连接。本地网络和 VPN 服务器仍可访问。</s>
+  <s key="incompleteDetail">部分规则缺失或未生效。请选择“恢复保护”。</s>
+  <s key="offDetail">Kill Switch 尚未阻止 VPN 之外的连接。</s>
+  <s key="unknown">状态未知</s>
+  <s key="unknownDetail">无法检查防火墙规则。请选择“检查”重试。</s>
+  <s key="restore">恢复保护</s>
+  <s key="applyIps">应用地址</s>
+  <s key="disable">关闭保护</s>
+  <s key="enable">开启保护</s>
+  <s key="none">无</s>
+  <s key="metaMissing">未找到 VPN 适配器。其他适配器：{0}。</s>
+  <s key="meta">VPN 适配器：{0}。其他适配器：{1}。</s>
+  <s key="timeout">防火墙未响应。请选择“检查”以查看保护状态。</s>
+  <s key="damaged">应用文件已损坏。请重新下载应用。</s>
+  <s key="firewallError">无法更改防火墙规则。请选择“检查”以查看保护状态。</s>
+  <s key="systemError">操作失败。Windows 消息：</s>
+  <s key="rangeError">无法将 VPN 服务器排除在阻止范围之外。未应用新规则。请检查地址后重试。</s>
+  <s key="noAdapters">未找到 VPN 之外的网络适配器。请检查 Wi-Fi 或以太网连接后重试。</s>
+  <s key="admin">请关闭应用，然后以管理员身份运行。</s>
+  <s key="vpnLabel">受信任的 VPN 适配器</s>
+  <s key="selectVpn">请选择 VPN 适配器</s>
+  <s key="vpnUp">VPN：所选适配器已启用</s>
+  <s key="vpnDown">VPN：所选适配器未启用</s>
+  <s key="vpnMissing">VPN：所选适配器已消失，请重新选择。</s>
+  <s key="vpnUnselected">VPN：尚未选择适配器</s>
+  <s key="internetUnknown">互联网：尚未检查</s>
+  <s key="internetReachable">互联网：上次检查时可访问</s>
+  <s key="internetUnreachable">互联网：上次检查时无法访问</s>
+  <s key="serviceRunning">服务：正在运行</s>
+  <s key="serviceMissing">服务不可用。请选择“安装服务”。</s>
+  <s key="installService">安装服务</s>
+  <s key="diagnose">检查连接并保存报告</s>
+  <s key="diagnosticCaveat">此检查不会断开 VPN。它通过当前路由检查 TCP、DNS 和 IPv6 是否可访问，并不能证明没有泄漏。尚未在可用的 IPv6 连接上测试 IPv6 泄漏阻止功能。</s>
+  <s key="showWindow">打开窗口</s>
+  <s key="exitUi">退出 · 保护将继续生效</s>
+  <s key="attention">保护需要处理，请打开窗口。</s>
+  <s key="installFailed">无法安装服务。请确认 KillSwitch.Service.exe 与应用位于同一文件夹，然后重试。</s>
+  <s key="reportTitle">Kill Switch 诊断</s>
+  <s key="reportProtection">保护：{0}</s>
+  <s key="reportProbe">{0}：{1}</s>
+  <s key="probeReached">已收到响应</s>
+  <s key="probeUnavailable">未收到响应，原因需要进一步检查</s>
+  <s key="reportDns">DNS 查询</s>
+  <s key="setupTitle">服务未连接</s>
+  <s key="setupDetail">请先安装服务以管理保护。</s>
+  <s key="autoControlOn">适配器自动监控：已开启</s>
+  <s key="autoControlOff">适配器自动监控：未开启</s>
+</strings>

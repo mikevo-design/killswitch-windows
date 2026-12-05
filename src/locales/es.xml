@@ -1,0 +1,83 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<strings language="es">
+  <s key="auto">Idioma de Windows</s>
+  <s key="language">Idioma de la interfaz</s>
+  <s key="tagline">Corta las fugas. Protege el perímetro.</s>
+  <s key="check">Comprobar</s>
+  <s key="remove">Eliminar reglas de Kill Switch</s>
+  <s key="kicker">CONEXIÓN VPN</s>
+  <s key="checking">Comprobando protección</s>
+  <s key="checkingDetail">Comprobando las reglas del firewall.</s>
+  <s key="server">Introduce la IP del servidor</s>
+  <s key="ipAccessible">Direcciones IPv4 de los servidores VPN</s>
+  <s key="checkingAction">Comprobando…</s>
+  <s key="applying">Aplicando…</s>
+  <s key="wait">Espera…</s>
+  <s key="busyAccessible">Hay una operación en curso. Espera a que termine.</s>
+  <s key="mascot">Obryv, la mascota de Kill Switch</s>
+  <s key="about">Acerca de la aplicación</s>
+  <s key="helpTitle">Cómo funciona Kill Switch</s>
+  <s key="help">Kill Switch limita el acceso fuera del adaptador VPN seleccionado. La red local y el servidor VPN siguen siendo accesibles directamente.
+
+Selecciona el adaptador VPN, introduce la IPv4 del servidor sin puerto y activa la protección. El servicio vuelve a aplicar las reglas cuando cambia la red. La detección no es inmediata: un adaptador nuevo puede enviar tráfico antes de que se apliquen las reglas.
+
+Si la VPN crea un adaptador con un GUID nuevo, selecciónalo de nuevo. El nombre no basta para que la aplicación confíe en él.
+
+Cerrar la ventana la oculta en la bandeja. Salir de la interfaz no elimina las reglas ni detiene el servicio. Pulsa Desactivar protección para eliminar las reglas.
+
+El estado VPN indica el estado del adaptador, no una conexión cifrada. El diagnóstico no desconecta la VPN ni demuestra la ausencia de fugas. No se ha probado el bloqueo de fugas con una conexión IPv6 funcional.</s>
+  <s key="example">Por ejemplo, 203.0.113.42</s>
+  <s key="newAdapter">El nuevo adaptador de red no tiene reglas. Pulsa Restaurar protección.</s>
+  <s key="needIp">Introduce la dirección IPv4 del servidor de los ajustes de tu VPN, sin puerto.</s>
+  <s key="invalidIp">Dirección no válida: {0}. Usa el formato 203.0.113.42 sin puerto.</s>
+  <s key="incomplete">Protección incompleta</s>
+  <s key="on">Protección activada</s>
+  <s key="off">Protección desactivada</s>
+  <s key="onDetail">Kill Switch bloquea las conexiones fuera de la VPN. La red local y el servidor VPN siguen accesibles.</s>
+  <s key="incompleteDetail">Faltan reglas o algunas no están activas. Pulsa Restaurar protección.</s>
+  <s key="offDetail">Kill Switch no bloquea las conexiones fuera de la VPN.</s>
+  <s key="unknown">Estado desconocido</s>
+  <s key="unknownDetail">No se pudieron comprobar las reglas del firewall. Pulsa Comprobar para reintentarlo.</s>
+  <s key="restore">Restaurar protección</s>
+  <s key="applyIps">Aplicar direcciones</s>
+  <s key="disable">Desactivar protección</s>
+  <s key="enable">Activar protección</s>
+  <s key="none">ninguno</s>
+  <s key="metaMissing">No se encontró un adaptador VPN. Otros adaptadores: {0}.</s>
+  <s key="meta">Adaptadores VPN: {0}. Otros adaptadores: {1}.</s>
+  <s key="timeout">El firewall no respondió. Pulsa Comprobar para consultar el estado de la protección.</s>
+  <s key="damaged">El archivo de la aplicación está dañado. Descarga la aplicación de nuevo.</s>
+  <s key="firewallError">No se pudieron cambiar las reglas del firewall. Pulsa Comprobar para consultar el estado.</s>
+  <s key="systemError">La operación no se completó. Mensaje de Windows:</s>
+  <s key="rangeError">No se pudo excluir el servidor VPN del bloqueo. No se aplicaron reglas nuevas. Comprueba la dirección e inténtalo de nuevo.</s>
+  <s key="noAdapters">No se encontraron adaptadores de red fuera de la VPN. Comprueba la conexión Wi-Fi o Ethernet e inténtalo de nuevo.</s>
+  <s key="admin">Cierra la aplicación y ejecútala como administrador.</s>
+  <s key="vpnLabel">Adaptador VPN de confianza</s>
+  <s key="selectVpn">Selecciona un adaptador VPN</s>
+  <s key="vpnUp">VPN: adaptador seleccionado activo</s>
+  <s key="vpnDown">VPN: adaptador seleccionado inactivo</s>
+  <s key="vpnMissing">VPN: el adaptador seleccionado ya no está. Selecciónalo de nuevo.</s>
+  <s key="vpnUnselected">VPN: ningún adaptador seleccionado</s>
+  <s key="internetUnknown">Internet: sin comprobar</s>
+  <s key="internetReachable">Internet: accesible en la última comprobación</s>
+  <s key="internetUnreachable">Internet: inaccesible en la última comprobación</s>
+  <s key="serviceRunning">Servicio: en ejecución</s>
+  <s key="serviceMissing">Servicio no disponible. Pulsa Instalar servicio.</s>
+  <s key="installService">Instalar servicio</s>
+  <s key="diagnose">Comprobar conexión y guardar informe</s>
+  <s key="diagnosticCaveat">Esta comprobación no desconecta la VPN. Prueba el acceso TCP, DNS e IPv6 por la ruta actual; no demuestra la ausencia de fugas. No se ha probado el bloqueo de fugas con una conexión IPv6 funcional.</s>
+  <s key="showWindow">Abrir ventana</s>
+  <s key="exitUi">Salir · la protección seguirá activa</s>
+  <s key="attention">La protección requiere atención. Abre la ventana.</s>
+  <s key="installFailed">No se pudo instalar el servicio. Comprueba que KillSwitch.Service.exe esté junto a la aplicación e inténtalo de nuevo.</s>
+  <s key="reportTitle">Diagnóstico de Kill Switch</s>
+  <s key="reportProtection">Protección: {0}</s>
+  <s key="reportProbe">{0}: {1}</s>
+  <s key="probeReached">respuesta recibida</s>
+  <s key="probeUnavailable">sin respuesta; hay que comprobar la causa</s>
+  <s key="reportDns">Consulta DNS</s>
+  <s key="setupTitle">Servicio no conectado</s>
+  <s key="setupDetail">Instala el servicio una vez para gestionar la protección.</s>
+  <s key="autoControlOn">Control automático de adaptadores: activado</s>
+  <s key="autoControlOff">Control automático de adaptadores: desactivado</s>
+</strings>

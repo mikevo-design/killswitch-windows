@@ -1,0 +1,83 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<strings language="en">
+  <s key="auto">Windows language</s>
+  <s key="language">Interface language</s>
+  <s key="tagline">Cuts off leaks. Holds the perimeter.</s>
+  <s key="check">Check</s>
+  <s key="remove">Remove Kill Switch rules</s>
+  <s key="kicker">VPN CONNECTION</s>
+  <s key="checking">Checking protection</s>
+  <s key="checkingDetail">Checking firewall rules.</s>
+  <s key="server">Enter the server IP</s>
+  <s key="ipAccessible">VPN server IPv4 addresses</s>
+  <s key="checkingAction">Checking…</s>
+  <s key="applying">Applying…</s>
+  <s key="wait">Please wait…</s>
+  <s key="busyAccessible">An operation is in progress. Please wait.</s>
+  <s key="mascot">Obryv — the Kill Switch mascot</s>
+  <s key="about">About this app</s>
+  <s key="helpTitle">How Kill Switch works</s>
+  <s key="help">Kill Switch limits internet access outside the selected VPN adapter. The local network and VPN server remain directly accessible.
+
+Select the VPN adapter, enter the server IPv4 address without a port, and turn on protection. The service reapplies rules when the network changes. Detection is not immediate: a new adapter may send traffic before the rules are applied.
+
+If the VPN creates an adapter with a new GUID, select it again. The app will not trust it by name alone.
+
+Closing the window hides it in the tray. Exiting the UI does not remove rules or stop the service. Select Turn off protection to remove the rules.
+
+VPN status reports adapter state, not an encrypted connection. Diagnostics do not disconnect the VPN or prove the absence of leaks. IPv6 leak blocking has not been tested on a working IPv6 connection.</s>
+  <s key="example">For example, 203.0.113.42</s>
+  <s key="newAdapter">The new network adapter has no rules. Select Restore protection.</s>
+  <s key="needIp">Enter the VPN server IPv4 address from your VPN settings, without a port.</s>
+  <s key="invalidIp">Unrecognized address: {0}. Use the format 203.0.113.42 without a port.</s>
+  <s key="incomplete">Protection incomplete</s>
+  <s key="on">Protection on</s>
+  <s key="off">Protection off</s>
+  <s key="onDetail">Kill Switch blocks connections outside the VPN. The local network and VPN server remain accessible.</s>
+  <s key="incompleteDetail">Some rules are missing or inactive. Select Restore protection.</s>
+  <s key="offDetail">Kill Switch is not blocking connections outside the VPN.</s>
+  <s key="unknown">Status unknown</s>
+  <s key="unknownDetail">Could not check firewall rules. Select Check to try again.</s>
+  <s key="restore">Restore protection</s>
+  <s key="applyIps">Apply addresses</s>
+  <s key="disable">Turn off protection</s>
+  <s key="enable">Turn on protection</s>
+  <s key="none">none</s>
+  <s key="metaMissing">No VPN adapter found. Other adapters: {0}.</s>
+  <s key="meta">VPN adapters: {0}. Other adapters: {1}.</s>
+  <s key="timeout">The firewall did not respond. Select Check to get the protection status.</s>
+  <s key="damaged">The app file is damaged. Download the app again.</s>
+  <s key="firewallError">Could not change firewall rules. Select Check to get the protection status.</s>
+  <s key="systemError">The operation failed. Windows reported:</s>
+  <s key="rangeError">Could not exclude the VPN server from blocking. New rules were not applied. Check the address and try again.</s>
+  <s key="noAdapters">No network adapters outside the VPN were found. Check Wi-Fi or Ethernet and try again.</s>
+  <s key="admin">Close the app and run it as administrator.</s>
+  <s key="vpnLabel">Trusted VPN adapter</s>
+  <s key="selectVpn">Select a VPN adapter</s>
+  <s key="vpnUp">VPN: selected adapter is up</s>
+  <s key="vpnDown">VPN: selected adapter is down</s>
+  <s key="vpnMissing">VPN: the selected adapter is missing. Select it again.</s>
+  <s key="vpnUnselected">VPN: no adapter selected</s>
+  <s key="internetUnknown">Internet: not checked</s>
+  <s key="internetReachable">Internet: reachable at the last check</s>
+  <s key="internetUnreachable">Internet: unreachable at the last check</s>
+  <s key="serviceRunning">Service: running</s>
+  <s key="serviceMissing">Service unavailable. Select Install service.</s>
+  <s key="installService">Install service</s>
+  <s key="diagnose">Check connectivity and save report</s>
+  <s key="diagnosticCaveat">This check does not disconnect the VPN. It tests TCP, DNS and IPv6 reachability over the current route, not the absence of leaks. IPv6 leak blocking has not been tested on a working IPv6 connection.</s>
+  <s key="showWindow">Open window</s>
+  <s key="exitUi">Exit · protection stays active</s>
+  <s key="attention">Protection needs attention. Open the window.</s>
+  <s key="installFailed">Could not install the service. Make sure KillSwitch.Service.exe is next to the app and try again.</s>
+  <s key="reportTitle">Kill Switch diagnostics</s>
+  <s key="reportProtection">Protection: {0}</s>
+  <s key="reportProbe">{0}: {1}</s>
+  <s key="probeReached">response received</s>
+  <s key="probeUnavailable">no response; the cause needs checking</s>
+  <s key="reportDns">DNS query</s>
+  <s key="setupTitle">Service not connected</s>
+  <s key="setupDetail">Install the service once to manage protection.</s>
+  <s key="autoControlOn">Automatic adapter monitoring: on</s>
+  <s key="autoControlOff">Automatic adapter monitoring: off</s>
+</strings>

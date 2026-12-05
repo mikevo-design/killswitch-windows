@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a reproducible problem
+title: "[Bug] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      placeholder: 0.3.0-preview.1
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Windows version and VPN client
+      placeholder: Windows 11, AmneziaVPN, TUN mode
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened?
+      description: Steps, expected result and actual result. Remove server addresses and other private information from screenshots.
+    validations:
+      required: true

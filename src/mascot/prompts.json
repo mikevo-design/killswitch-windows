@@ -1,0 +1,22 @@
+{
+  "mode": "built-in image_gen",
+  "reference": "src/logo.png",
+  "frames": [
+    {
+      "name": "ready",
+      "prompt": "Use case: logo-brand. Edit target: supplied Kill Switch mascot logo. Generate ONE animation keyframe, square 1280x1280 composition matching reference. Anticipation pose: eyes narrow slightly, upper jaw poised just above the cable, cable still continuous and intact between the two plugs. No sparks. Mouth slightly more open than reference. CRITICAL INVARIANTS: preserve original acid lime-on-pure-black two-color pixel-art design. Keep ears, hair silhouette, head outer contour, nose, whole upper head, size, position, margins, viewpoint and line thickness EXACTLY registered to the original. Do not move, rotate, resize or redraw the outer head. Only change eyes and mouth/cable region. Crisp coarse pixel stair-step edges, no smoothing, no gradients or glow, no text, no extra body or paws. Same two network plugs in same approximate positions. One single mascot and one single frame; no sprite sheet, no labels. This will be composited with unchanged original head for a short app animation."
+    },
+    {
+      "name": "bite",
+      "prompt": "Use case: logo-brand. Edit target: supplied Kill Switch mascot logo. Generate ONE animation keyframe, square 1280x1280 composition matching reference. Impact pose: upper fangs move down to clamp onto the cable in the exact center; cable visibly bends downward in the jaws but is not separated yet. Tiny two square impact pixels. CRITICAL INVARIANTS: preserve original acid lime-on-pure-black two-color pixel-art design. Keep ears, hair silhouette, head outer contour, nose, whole upper head, size, position, margins, viewpoint and line thickness EXACTLY registered to the original. Do not move, rotate, resize or redraw the outer head. Only change eyes and mouth/cable region. Crisp coarse pixel stair-step edges, no smoothing, no gradients or glow, no text, no extra body or paws. Same two network plugs in same approximate positions. One single mascot and one single frame; no sprite sheet, no labels. This will be composited with unchanged original head for a short app animation."
+    },
+    {
+      "name": "snap",
+      "prompt": "Use case: logo-brand. Edit target: supplied Kill Switch mascot logo. Generate ONE animation keyframe, square 1280x1280 composition matching reference. Successful bite pose: cable severed in center, broken ends separate a little, four small angular impact pixels between them. Fierce narrowed eyes, fangs closed closer than in reference. CRITICAL INVARIANTS: preserve original acid lime-on-pure-black two-color pixel-art design. Keep ears, hair silhouette, head outer contour, nose, whole upper head, size, position, margins, viewpoint and line thickness EXACTLY registered to the original. Do not move, rotate, resize or redraw the outer head. Only change eyes and mouth/cable region. Crisp coarse pixel stair-step edges, no smoothing, no gradients or glow, no text, no extra body or paws. Same two network plugs in same approximate positions. One single mascot and one single frame; no sprite sheet, no labels. This will be composited with unchanged original head for a short app animation."
+    },
+    {
+      "name": "release",
+      "prompt": "Use case: logo-brand. Edit target: supplied Kill Switch mascot logo. Generate ONE animation keyframe, square 1280x1280 composition matching reference. Release pose: eyes soften slightly, mouth opens a little, plugs aligned and joined by one intact short horizontal cable in the center, no impact pixels. Same mischievous mascot, not smiling human teeth. CRITICAL INVARIANTS: preserve original acid lime-on-pure-black two-color pixel-art design. Keep ears, hair silhouette, head outer contour, nose, whole upper head, size, position, margins, viewpoint and line thickness EXACTLY registered to the original. Do not move, rotate, resize or redraw the outer head. Only change eyes and mouth/cable region. Crisp coarse pixel stair-step edges, no smoothing, no gradients or glow, no text, no extra body or paws. Same two network plugs in same approximate positions. One single mascot and one single frame; no sprite sheet, no labels. This will be composited with unchanged original head for a short app animation."
+    }
+  ]
+}
