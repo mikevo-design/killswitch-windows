@@ -1,0 +1,4 @@
+pass out quick on lo0 all
+pass out quick on utun4 all
+pass out quick inet to 203.0.113.42 no state
+block drop out quick on ! utun4 all

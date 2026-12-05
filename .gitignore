@@ -9,3 +9,7 @@ obj/
 .local-archive/
 *.zip
 *.etag
+
+macos/.build/
+macos/dist/
+.DS_Store
