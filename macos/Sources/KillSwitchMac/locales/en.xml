@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<strings language="en">
+  <s key="auto">Windows language</s>
+  <s key="language">Interface language</s>
+  <s key="tagline">Cuts off leaks. Holds the perimeter.</s>
+  <s key="check">Check</s>
+  <s key="remove">Remove Kill Switch rules</s>
+  <s key="kicker">VPN CONNECTION</s>
+  <s key="checking">Checking protection</s>
+  <s key="checkingDetail">Checking packet filter rules.</s>
+  <s key="server">Enter the server IP</s>
+  <s key="ipAccessible">VPN server IPv4 addresses</s>
+  <s key="checkingAction">Checking…</s>
+  <s key="applying">Applying…</s>
+  <s key="wait">Please wait…</s>
+  <s key="busyAccessible">An operation is in progress. Please wait.</s>
+  <s key="mascot">Obryv — the Kill Switch mascot</s>
+  <s key="about">About this app</s>
+  <s key="helpTitle">How Kill Switch works</s>
+  <s key="help">Kill Switch limits internet access outside the selected VPN tunnel. The VPN server stays reachable so the tunnel can connect. Loopback stays open. Private local networks stay reachable when that option is on. DNS outside the tunnel is blocked.
+
+Choose the utun interface, enter the server IPv4 address without a port, and turn on protection. The helper updates the rules when the tunnel appears, disappears, or comes back with a new name. A new name is accepted only when that tunnel is the only one carrying the default route. Otherwise choose it again. This is not instant: traffic can pass in the gap.
+
+Closing the window leaves the menu-bar icon. Quitting the app does not remove the rules or stop the helper. Turn off protection to remove the rules.
+
+Status describes the packet-filter rules and the tunnel interface. It does not prove the VPN is encrypted or that nothing leaks. IPv6 rules are installed, but they have not been tested on a working IPv6 connection.</s>
+  <s key="example">For example, 203.0.113.42</s>
+  <s key="newAdapter">The tunnel changed. Select Restore protection.</s>
+  <s key="needIp">Enter the VPN server IPv4 address from your VPN settings, without a port.</s>
+  <s key="invalidIp">Unrecognized address: {0}. Use the format 203.0.113.42 without a port.</s>
+  <s key="incomplete">Protection incomplete</s>
+  <s key="on">Protection on</s>
+  <s key="off">Protection off</s>
+  <s key="onDetail">Kill Switch blocks connections outside the VPN. The VPN server stays reachable. DNS outside the tunnel is blocked.</s>
+  <s key="incompleteDetail">Some rules are missing or inactive. Select Restore protection.</s>
+  <s key="offDetail">Kill Switch is not blocking connections outside the VPN.</s>
+  <s key="unknown">Status unknown</s>
+  <s key="unknownDetail">Could not check firewall rules. Select Check to try again.</s>
+  <s key="restore">Restore protection</s>
+  <s key="applyIps">Apply addresses</s>
+  <s key="disable">Turn off protection</s>
+  <s key="enable">Turn on protection</s>
+  <s key="none">none</s>
+  <s key="metaMissing">VPN tunnel not found. Other interfaces: {0}.</s>
+  <s key="meta">VPN tunnel: {0}. Other interfaces: {1}.</s>
+  <s key="timeout">The firewall did not respond. Select Check to get the protection status.</s>
+  <s key="damaged">The app file is damaged. Download the app again.</s>
+  <s key="firewallError">Could not change the packet filter rules. Select Check.</s>
+  <s key="systemError">The operation failed. macOS reported:</s>
+  <s key="rangeError">Could not exclude the VPN server from blocking. New rules were not applied. Check the address and try again.</s>
+  <s key="noAdapters">No network interface outside the VPN was found.</s>
+  <s key="admin">Administrator approval is required.</s>
+  <s key="vpnLabel">Trusted VPN tunnel</s>
+  <s key="selectVpn">Select a VPN tunnel</s>
+  <s key="vpnUp">VPN: selected tunnel is up</s>
+  <s key="vpnDown">VPN: selected tunnel is down</s>
+  <s key="vpnMissing">VPN: the selected tunnel is gone. It is picked up again only when one tunnel owns the default route.</s>
+  <s key="vpnUnselected">VPN: no tunnel selected</s>
+  <s key="internetUnknown">Internet: not checked</s>
+  <s key="internetReachable">Internet: reachable at the last check</s>
+  <s key="internetUnreachable">Internet: unreachable at the last check</s>
+  <s key="serviceRunning">Helper: running</s>
+  <s key="serviceMissing">Helper not installed. Select Install helper.</s>
+  <s key="installService">Install helper</s>
+  <s key="diagnose">Check connectivity and save report</s>
+  <s key="diagnosticCaveat">This does not prove the absence of leaks. IPv6 rules are installed, but leak blocking has not been tested on a working IPv6 connection.</s>
+  <s key="showWindow">Open window</s>
+  <s key="exitUi">Quit · protection stays active</s>
+  <s key="attention">Protection needs attention. Open the window.</s>
+  <s key="installFailed">Could not install the helper.</s>
+  <s key="reportTitle">Kill Switch diagnostics</s>
+  <s key="reportProtection">Protection: {0}</s>
+  <s key="reportProbe">{0}: {1}</s>
+  <s key="probeReached">response received</s>
+  <s key="probeUnavailable">no response; the cause needs checking</s>
+  <s key="reportDns">DNS query</s>
+  <s key="setupTitle">Helper not installed</s>
+  <s key="setupDetail">Install the helper once. macOS asks for an administrator password.</s>
+  <s key="autoControlOn">Automatic tunnel monitoring: on</s>
+  <s key="autoControlOff">Automatic tunnel monitoring: off</s>
+  <s key="allowLocal">Allow private local network</s>
+  <s key="removeHelper">Remove helper</s>
+  <s key="removeDetail">This removes the background helper and its filter rules. Kill Switch will no longer block internet access.</s>
+  <s key="cancel">Cancel</s>
+  <s key="installCancelled">Installation cancelled.</s>
+  <s key="adminPrompt">Kill Switch needs an administrator password to install its background helper.</s>
+  <s key="pfAnchor">The packet filter is missing the com.apple anchor, so no rules were loaded.</s>
+  <s key="ambiguousVpn">Several VPN tunnels were found. Select one.</s>
+</strings>

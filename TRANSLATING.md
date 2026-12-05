@@ -1,6 +1,6 @@
 # Translations
 
-The app currently includes English, Russian, Spanish and Simplified Chinese. These are initial translations; community language review is welcome, especially for protection and error messages. They have not been certified by professional translators.
+The app currently includes English, Russian, Spanish and Simplified Chinese. The Mac app keeps its own copies in `macos/Sources/KillSwitchMac/locales` and started from these files. Update both places when a shared string changes, and keep Mac-only wording (helper, tunnel, packet filter) in the Mac copies. These are initial translations; community language review is welcome, especially for protection and error messages. They have not been certified by professional translators.
 
 The app follows the current user's Windows UI language, not regional date/number settings. A regional language such as es-MX falls back to es. An unsupported language falls back to English. There is no language selector in the window. Restart the app after changing the Windows UI language.
 

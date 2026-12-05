@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<strings language="es">
+  <s key="auto">Idioma de Windows</s>
+  <s key="language">Idioma de la interfaz</s>
+  <s key="tagline">Corta las fugas. Protege el perímetro.</s>
+  <s key="check">Comprobar</s>
+  <s key="remove">Eliminar reglas de Kill Switch</s>
+  <s key="kicker">CONEXIÓN VPN</s>
+  <s key="checking">Comprobando protección</s>
+  <s key="checkingDetail">Comprobando las reglas del filtro.</s>
+  <s key="server">Introduce la IP del servidor</s>
+  <s key="ipAccessible">Direcciones IPv4 de los servidores VPN</s>
+  <s key="checkingAction">Comprobando…</s>
+  <s key="applying">Aplicando…</s>
+  <s key="wait">Espera…</s>
+  <s key="busyAccessible">Hay una operación en curso. Espera a que termine.</s>
+  <s key="mascot">Obryv, la mascota de Kill Switch</s>
+  <s key="about">Acerca de la aplicación</s>
+  <s key="helpTitle">Cómo funciona Kill Switch</s>
+  <s key="help">Kill Switch limita el acceso a internet fuera del túnel VPN seleccionado. El servidor VPN sigue accesible para que el túnel pueda conectarse. El bucle local permanece abierto. Las redes locales privadas siguen accesibles si esa opción está activada. El DNS fuera del túnel se bloquea.
+
+Elige la interfaz utun, introduce la IPv4 del servidor sin puerto y activa la protección. El componente actualiza las reglas cuando el túnel aparece, desaparece o vuelve con otro nombre. Un nombre nuevo se acepta solo si ese túnel es el único con la ruta predeterminada. Si no, elígelo de nuevo. No es inmediato: puede pasar tráfico en ese intervalo.
+
+Cerrar la ventana deja el icono en la barra de menús. Salir de la app no quita las reglas ni detiene el componente. Desactiva la protección para quitar las reglas.
+
+El estado describe las reglas del filtro y la interfaz del túnel. No demuestra que la VPN esté cifrada ni que no haya fugas. Las reglas IPv6 están instaladas, pero no se han probado con una conexión IPv6 en funcionamiento.</s>
+  <s key="example">Por ejemplo, 203.0.113.42</s>
+  <s key="newAdapter">El túnel cambió. Pulsa Restaurar protección.</s>
+  <s key="needIp">Introduce la dirección IPv4 del servidor de los ajustes de tu VPN, sin puerto.</s>
+  <s key="invalidIp">Dirección no válida: {0}. Usa el formato 203.0.113.42 sin puerto.</s>
+  <s key="incomplete">Protección incompleta</s>
+  <s key="on">Protección activada</s>
+  <s key="off">Protección desactivada</s>
+  <s key="onDetail">Kill Switch bloquea las conexiones fuera de la VPN. El servidor VPN sigue accesible. El DNS fuera del túnel se bloquea.</s>
+  <s key="incompleteDetail">Faltan reglas o algunas no están activas. Pulsa Restaurar protección.</s>
+  <s key="offDetail">Kill Switch no bloquea las conexiones fuera de la VPN.</s>
+  <s key="unknown">Estado desconocido</s>
+  <s key="unknownDetail">No se pudieron comprobar las reglas del firewall. Pulsa Comprobar para reintentarlo.</s>
+  <s key="restore">Restaurar protección</s>
+  <s key="applyIps">Aplicar direcciones</s>
+  <s key="disable">Desactivar protección</s>
+  <s key="enable">Activar protección</s>
+  <s key="none">ninguno</s>
+  <s key="metaMissing">No se encontró el túnel VPN. Otras interfaces: {0}.</s>
+  <s key="meta">Túnel VPN: {0}. Otras interfaces: {1}.</s>
+  <s key="timeout">El firewall no respondió. Pulsa Comprobar para consultar el estado de la protección.</s>
+  <s key="damaged">El archivo de la aplicación está dañado. Descarga la aplicación de nuevo.</s>
+  <s key="firewallError">No se pudieron cambiar las reglas del filtro. Pulsa Comprobar.</s>
+  <s key="systemError">La operación falló. macOS informó:</s>
+  <s key="rangeError">No se pudo excluir el servidor VPN del bloqueo. No se aplicaron reglas nuevas. Comprueba la dirección e inténtalo de nuevo.</s>
+  <s key="noAdapters">No se encontró una interfaz de red fuera de la VPN.</s>
+  <s key="admin">Se necesita la aprobación del administrador.</s>
+  <s key="vpnLabel">Túnel VPN de confianza</s>
+  <s key="selectVpn">Selecciona un túnel VPN</s>
+  <s key="vpnUp">VPN: el túnel seleccionado está activo</s>
+  <s key="vpnDown">VPN: el túnel seleccionado está inactivo</s>
+  <s key="vpnMissing">VPN: el túnel seleccionado desapareció. Se volverá a elegir solo si un único túnel tiene la ruta predeterminada.</s>
+  <s key="vpnUnselected">VPN: no hay túnel seleccionado</s>
+  <s key="internetUnknown">Internet: sin comprobar</s>
+  <s key="internetReachable">Internet: accesible en la última comprobación</s>
+  <s key="internetUnreachable">Internet: inaccesible en la última comprobación</s>
+  <s key="serviceRunning">Componente: en ejecución</s>
+  <s key="serviceMissing">El componente no está instalado. Pulsa Instalar componente.</s>
+  <s key="installService">Instalar componente</s>
+  <s key="diagnose">Comprobar conexión y guardar informe</s>
+  <s key="diagnosticCaveat">Esto no demuestra la ausencia de fugas. Las reglas IPv6 están instaladas, pero no se han probado con una conexión IPv6 en funcionamiento.</s>
+  <s key="showWindow">Abrir ventana</s>
+  <s key="exitUi">Salir · la protección sigue activa</s>
+  <s key="attention">La protección requiere atención. Abre la ventana.</s>
+  <s key="installFailed">No se pudo instalar el componente.</s>
+  <s key="reportTitle">Diagnóstico de Kill Switch</s>
+  <s key="reportProtection">Protección: {0}</s>
+  <s key="reportProbe">{0}: {1}</s>
+  <s key="probeReached">respuesta recibida</s>
+  <s key="probeUnavailable">sin respuesta; hay que comprobar la causa</s>
+  <s key="reportDns">Consulta DNS</s>
+  <s key="setupTitle">Componente no instalado</s>
+  <s key="setupDetail">Instala el componente una vez. macOS pedirá la contraseña de administrador.</s>
+  <s key="autoControlOn">Supervisión automática del túnel: activada</s>
+  <s key="autoControlOff">Supervisión automática del túnel: desactivada</s>
+  <s key="allowLocal">Permitir la red local privada</s>
+  <s key="removeHelper">Eliminar componente</s>
+  <s key="removeDetail">Esto elimina el componente en segundo plano y sus reglas. Kill Switch dejará de bloquear internet.</s>
+  <s key="cancel">Cancelar</s>
+  <s key="installCancelled">Instalación cancelada.</s>
+  <s key="adminPrompt">Kill Switch necesita la contraseña de administrador para instalar su componente en segundo plano.</s>
+  <s key="pfAnchor">Al filtro de paquetes le falta el ancla com.apple, así que no se cargaron reglas.</s>
+  <s key="ambiguousVpn">Hay varios túneles VPN. Selecciona uno.</s>
+</strings>
