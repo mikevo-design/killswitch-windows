@@ -155,13 +155,6 @@ final class Controller {
         timer.setEventHandler { [weak self] in self?.refresh() }
         timer.resume()
         self.timer = timer
-        var token: Int32 = 0
-        let status = notify_register_dispatch("com.apple.system.powermanagement.systempowerstate", &token, queue) { _ in
-            Controller.shared.refresh()
-        }
-        if status != NOTIFY_STATUS_OK {
-            helperLog("power notifications are unavailable; reconciliation stays on the two-second timer")
-        }
         queue.async { [weak self] in self?.refresh() }
     }
 
@@ -204,12 +197,9 @@ final class Controller {
 
     private func enable(_ request: IpcRequest) -> IpcResponse {
         var config = loadConfig()
-        switch resolvedEndpoints(request.endpoints, saved: config.endpoints) {
-        case .failure(let code):
-            return reject(code)
-        case .success(let endpoints):
-            config.endpoints = endpoints
-        }
+        let endpoints = resolvedEndpoints(request.endpoints, saved: config.endpoints)
+        if !endpoints.error.isEmpty { return reject(endpoints.error) }
+        config.endpoints = endpoints.endpoints
         if let allowLocalNetwork = request.allowLocalNetwork {
             config.allowLocalNetwork = allowLocalNetwork
         }
@@ -349,18 +339,18 @@ final class Controller {
         return response
     }
 
-    private func resolvedEndpoints(_ requested: [String]?, saved: [String]) -> Result<[String], String> {
+    private func resolvedEndpoints(_ requested: [String]?, saved: [String]) -> (endpoints: [String], error: String) {
         if let requested {
-            if requested.isEmpty { return .failure("KS:needIp") }
+            if requested.isEmpty { return ([], "KS:needIp") }
             var accepted: [String] = []
             for endpoint in requested {
-                if !Policy.isEndpoint(endpoint) { return .failure("KS:invalidIp:\(endpoint)") }
+                if !Policy.isEndpoint(endpoint) { return ([], "KS:invalidIp:\(endpoint)") }
                 if !accepted.contains(endpoint) { accepted.append(endpoint) }
             }
-            return .success(accepted)
+            return (accepted, "")
         }
-        if saved.isEmpty { return .failure("KS:needIp") }
-        return .success(saved)
+        if saved.isEmpty { return ([], "KS:needIp") }
+        return (saved, "")
     }
 
     private func publish(_ response: IpcResponse) {

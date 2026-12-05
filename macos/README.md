@@ -18,7 +18,7 @@ The ZIP and DMG are written to `macos/dist`, with SHA-256 files beside them. Tes
 
 - loads rules only into the PF anchor `com.apple/killswitch` (the stock ruleset already contains `anchor "com.apple/*"`, so `/etc/pf.conf` is not edited)
 - turns PF on with `pfctl -e` when protection is on and PF is off, and does not turn PF off later
-- rewrites the anchor about every two seconds, and also after a power notification, when the desired rules changed or the anchor was cleared
+- rewrites the anchor about every two seconds when the desired rules changed or the anchor was cleared. The helper stays running through sleep, so the same timer covers wake
 - removes existing PF states that the policy classifies as leaks, at most 40 address pairs per pass, and never runs `pfctl -F states`
 - keeps running when the window is closed and starts again at boot
 
