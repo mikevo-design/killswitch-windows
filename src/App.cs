@@ -57,7 +57,7 @@ namespace KillSwitch
         {
             string ps = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
             StringBuilder args = new StringBuilder();
-            args.Append("-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"$m=New-Object IO.MemoryStream; [Console]::OpenStandardInput().CopyTo($m); $s=[Text.Encoding]::UTF8.GetString($m.ToArray()); & ([scriptblock]::Create($s)) -Action ");
+            args.Append("$m=New-Object IO.MemoryStream; [Console]::OpenStandardInput().CopyTo($m); $s=[Text.Encoding]::UTF8.GetString($m.ToArray()); & ([scriptblock]::Create($s)) -Action ");
             args.Append(action);
             if (!string.IsNullOrEmpty(trustedGuid)) args.Append(" -TrustedGuid '" + trustedGuid + "'");
             if (!string.IsNullOrEmpty(serverIp))
@@ -65,11 +65,11 @@ namespace KillSwitch
                 args.Append(" -ServerIp ");
                 args.Append("'" + serverIp + "'");
             }
-            args.Append("\"");
 
             ProcessStartInfo psi = new ProcessStartInfo();
             psi.FileName = ps;
-            psi.Arguments = args.ToString();
+            psi.Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " +
+                Convert.ToBase64String(Encoding.Unicode.GetBytes(args.ToString()));
             psi.UseShellExecute = false;
             psi.CreateNoWindow = true;
             psi.RedirectStandardOutput = true;
