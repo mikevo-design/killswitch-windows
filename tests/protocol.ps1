@@ -7,5 +7,5 @@ if ($Action -eq 'Off') {
 Write-Output 'STATE=ON'
 Write-Output ('IP=' + $ServerIp)
 Write-Output 'TUNNEL=Тестовый VPN'
-Write-Output 'ADAPTERS=Ethernet'
+Write-Output ('ADAPTERS=Action:' + $Action + ';ServerIp:' + $ServerIp + ';Bound:' + ($PSBoundParameters.Keys -join ',') + ';Args:' + ($args -join ','))
 exit 0
