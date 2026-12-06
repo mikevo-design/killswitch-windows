@@ -3,4 +3,4 @@ using System.Reflection;
 [assembly: AssemblyDescription("Windows VPN adapter guard — preview")]
 [assembly: AssemblyVersion("0.4.0.0")]
 [assembly: AssemblyFileVersion("0.4.0.0")]
-[assembly: AssemblyInformationalVersion("0.4.0-preview.1")]
+[assembly: AssemblyInformationalVersion("0.4.0-preview.3")]

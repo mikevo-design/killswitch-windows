@@ -91,10 +91,10 @@ public func verdict(_ state: ParsedState, context: KillContext) -> FlowVerdict {
     if state.interfaceName == "lo0" || isLoopback(flow.localIP) || isLoopback(flow.remoteIP) { return .allow }
     if let tunnel = context.tunnel, state.interfaceName == tunnel { return .allow }
     if context.tunnelAddresses.contains(flow.localIP) { return .allow }
+    if context.endpoints.contains(flow.remoteIP) || context.endpoints.contains(flow.localIP) { return .allow }
     let proto = state.proto
     let isDNS = flow.remotePort == 53 && (proto == "tcp" || proto == "udp" || proto == "6" || proto == "17" || proto.isEmpty)
     if isDNS { return .block }
-    if context.endpoints.contains(flow.remoteIP) { return .allow }
     if isDHCP(localPort: flow.localPort, remotePort: flow.remotePort, proto: proto) { return .allow }
     if isAlwaysAllowedDestination(flow.remoteIP) { return .allow }
     if context.allowLocalNetwork && isRFC1918(flow.remoteIP) { return .allow }
@@ -103,6 +103,31 @@ public func verdict(_ state: ParsedState, context: KillContext) -> FlowVerdict {
 
 public func shouldKill(_ state: ParsedState, context: KillContext) -> Bool {
     verdict(state, context: context) == .block
+}
+
+/// States for the VPN server that are stuck on the tunnel (or not bound to a physical NIC).
+/// Cleared once when rules are loaded so they do not override the new interface-agnostic pass.
+public func staleEndpointPairs(states: [ParsedState], tunnel: String?, endpoints: Set<String>) -> [(String, String)] {
+    let normalized = Set(endpoints.compactMap(normalizeIP))
+    guard !normalized.isEmpty else { return [] }
+    var seen: Set<String> = []
+    var pairs: [(String, String)] = []
+    for state in states {
+        let onTunnel = tunnel != nil && state.interfaceName == tunnel
+        let floating = state.interfaceName == nil
+        guard onTunnel || floating else { continue }
+        let flow = flowEndpoints(state)
+        guard normalized.contains(flow.localIP) || normalized.contains(flow.remoteIP) else { continue }
+        guard normalizeIP(flow.localIP) != nil, normalizeIP(flow.remoteIP) != nil else { continue }
+        let key = flow.localIP + " " + flow.remoteIP
+        if seen.insert(key).inserted {
+            pairs.append((flow.localIP, flow.remoteIP))
+        }
+    }
+    return pairs.sorted { left, right in
+        if left.0 == right.0 { return left.1 < right.1 }
+        return left.0 < right.0
+    }
 }
 
 public func leakPairs(states: [ParsedState], context: KillContext) -> [(String, String)] {

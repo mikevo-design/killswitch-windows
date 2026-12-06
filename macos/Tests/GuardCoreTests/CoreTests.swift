@@ -16,17 +16,48 @@ final class PolicyRuleTests: XCTestCase {
         let rules = policy.rules
         XCTAssertEqual(policy.endpoints, ["203.0.113.42", "198.51.100.10"])
         assertOrder(rules, earlier: "pass quick on lo0 all no state", later: "port 53")
-        assertOrder(rules, earlier: "pass out quick on utun4 all no state", later: "port 53")
-        assertOrder(rules, earlier: "proto udp to any port 53", later: "to 203.0.113.42")
+        assertOrder(rules, earlier: "to 203.0.113.42 flags any keep state", later: "pass out quick on utun4")
+        assertOrder(rules, earlier: "to 203.0.113.42 flags any keep state", later: "proto tcp to any port 53")
         assertOrder(rules, earlier: "proto tcp to any port 53", later: "10.0.0.0/8")
-        XCTAssertTrue(rules.contains("pass out quick inet to 198.51.100.10 no state"))
+        XCTAssertTrue(rules.contains("pass out quick inet proto tcp from any to 198.51.100.10 flags any keep state"))
         XCTAssertTrue(rules.contains("pass out quick inet to 192.168.0.0/16 no state"))
         XCTAssertTrue(rules.contains("pass out quick inet6 to fe80::/10 no state"))
         XCTAssertTrue(rules.contains("block drop out quick all"))
         XCTAssertTrue(rules.contains("port 68 to any port 67"))
         XCTAssertFalse(rules.contains("flush"))
-        XCTAssertFalse(rules.contains("keep state"))
+        XCTAssertFalse(rules.contains("route-to"))
         XCTAssertFalse(rules.contains("/etc/pf.conf"))
+        XCTAssertFalse(rules.contains(" on en"))
+    }
+
+    func testServerPassedOnPhysicalInterfaceWhileDefaultRouteIsTheTunnel() throws {
+        let rules = try Policy(tunnel: "utun4", endpoints: ["203.0.113.42"], allowLocalNetwork: true).rules
+        let lines = rules.split(separator: "\n").map(String.init)
+        let outbound = "pass out quick inet proto tcp from any to 203.0.113.42 flags any keep state"
+        let inbound = "pass in quick inet proto tcp from 203.0.113.42 to any flags any keep state"
+        XCTAssertTrue(lines.contains(outbound))
+        XCTAssertTrue(lines.contains(inbound))
+        XCTAssertFalse(outbound.contains(" on "))
+        guard let server = lines.firstIndex(of: outbound),
+              let tunnel = lines.firstIndex(of: "pass out quick on utun4 all no state"),
+              let dns = lines.firstIndex(of: "block drop out quick proto tcp to any port 53"),
+              let block = lines.firstIndex(of: "block drop out quick all") else {
+            return XCTFail("missing expected rules")
+        }
+        XCTAssertLessThan(server, tunnel)
+        XCTAssertLessThan(server, dns)
+        XCTAssertLessThan(dns, block)
+        let context = KillContext(tunnel: "utun4", tunnelAddresses: ["198.18.0.1"], endpoints: ["203.0.113.42"], allowLocalNetwork: true)
+        let upstream = "en0 tcp 192.168.1.20:54321 -> 203.0.113.42:443       SYN_SENT:CLOSED"
+        XCTAssertFalse(shouldKill(parsePfStateLine(upstream)!, context: context))
+        let states = [
+            parsePfStateLine(upstream)!,
+            parsePfStateLine("utun4 tcp 198.18.0.1:40000 -> 203.0.113.42:443       SYN_SENT:CLOSED")!,
+            parsePfStateLine("all tcp 192.168.1.20:40001 -> 203.0.113.42:443       SYN_SENT:CLOSED")!,
+        ]
+        let stale = staleEndpointPairs(states: states, tunnel: "utun4", endpoints: ["203.0.113.42"])
+        XCTAssertEqual(stale.map { $0.0 + " " + $0.1 }, ["192.168.1.20 203.0.113.42", "198.18.0.1 203.0.113.42"])
+        XCTAssertFalse(leakPairs(states: states, context: context).contains { $0.1 == "203.0.113.42" })
     }
 
     func testStrictRulesOmitPrivateNetworksAndTunnel() throws {
@@ -223,7 +254,7 @@ final class StateTests: XCTestCase {
         XCTAssertFalse(killed("utun4 udp 10.8.0.2:53000 -> 1.1.1.1:53", context))
         XCTAssertFalse(killed("all udp 10.8.0.2:51820 -> 203.0.113.42:51820", context))
         XCTAssertFalse(killed("en0 udp 192.168.1.20:51820 -> 203.0.113.42:51820", context))
-        XCTAssertTrue(killed("en0 udp 192.168.1.20:53000 -> 203.0.113.42:53", context))
+        XCTAssertFalse(killed("en0 udp 192.168.1.20:53000 -> 203.0.113.42:53", context))
         XCTAssertTrue(killed("all tcp 17.248.224.1:443 <- 192.168.1.12:49221 ESTABLISHED:ESTABLISHED", context))
         XCTAssertTrue(killed("en0 udp 192.168.1.20:11111 -> 192.168.1.1:53", context))
         XCTAssertFalse(killed("en0 tcp 192.168.1.20:11111 -> 192.168.1.50:445", context))
