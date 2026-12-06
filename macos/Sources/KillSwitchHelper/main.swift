@@ -137,6 +137,10 @@ private func serve() throws {
 }
 
 signal(SIGPIPE, SIG_IGN)
+if CommandLine.arguments.contains("--version") {
+    fputs("KillSwitchHelper\n", stdout)
+    exit(0)
+}
 if geteuid() != 0 {
     fputs("Kill Switch helper must run as root.\n", stderr)
     exit(1)

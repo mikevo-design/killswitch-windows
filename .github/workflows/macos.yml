@@ -38,6 +38,8 @@ jobs:
           test -f "$bundle/install.sh"
           test -f "$bundle/locales/en.xml" -o -f "$bundle/en.xml"
           test -f "$bundle/logo.png"
+      - name: Smoke-launch packaged app
+        run: bash macos/smoke.sh
       - uses: actions/upload-artifact@v4
         with:
           name: killswitch-macos
