@@ -56,7 +56,7 @@ final class PolicyRuleTests: XCTestCase {
             parsePfStateLine("all tcp 192.168.1.20:40001 -> 203.0.113.42:443       SYN_SENT:CLOSED")!,
         ]
         let stale = staleEndpointPairs(states: states, tunnel: "utun4", endpoints: ["203.0.113.42"])
-        XCTAssertEqual(stale, [("192.168.1.20", "203.0.113.42"), ("198.18.0.1", "203.0.113.42")])
+        XCTAssertEqual(stale.map { $0.0 + " " + $0.1 }, ["192.168.1.20 203.0.113.42", "198.18.0.1 203.0.113.42"])
         XCTAssertFalse(leakPairs(states: states, context: context).contains { $0.1 == "203.0.113.42" })
     }
 
