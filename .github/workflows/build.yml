@@ -36,6 +36,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: killswitch-windows
@@ -43,6 +44,7 @@ jobs:
       - name: Attach Windows build to the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           find dist -type f -print
-          gh release upload "${{ github.event.release.tag_name }}" $(find dist -type f) --clobber
+          gh release upload "${{ github.event.release.tag_name }}" $(find dist -type f) --clobber --repo "$GH_REPO"
