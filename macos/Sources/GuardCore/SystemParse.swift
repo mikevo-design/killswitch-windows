@@ -56,27 +56,53 @@ public func parseNetstat(_ text: String) -> [RouteLine] {
     var routes: [RouteLine] = []
     for rawLine in text.split(separator: "\n", omittingEmptySubsequences: false) {
         let parts = rawLine.split(whereSeparator: \.isWhitespace).map(String.init)
-        guard parts.count >= 4, parts[0] == "default" else { continue }
+        guard parts.count >= 4, isTrackedDestination(parts[0]) else { continue }
         guard let flagsIndex = parts.indices.first(where: { $0 >= 2 && isRouteFlags(parts[$0]) }) else { continue }
         let interfaceIndex = flagsIndex + 1
         guard interfaceIndex < parts.count, isInterfaceToken(parts[interfaceIndex]) else { continue }
-        routes.append(RouteLine(destination: "default", interface: parts[interfaceIndex]))
+        routes.append(RouteLine(destination: canonicalDestination(parts[0]), interface: parts[interfaceIndex]))
     }
     return routes
 }
 
 public func interfaceSnapshots(interfaces: [RawInterface], ipv4Routes: [RouteLine], ipv6Routes: [RouteLine]) -> [InterfaceSnapshot] {
-    let v4 = Set(ipv4Routes.map(\.interface))
-    let v6 = Set(ipv6Routes.map(\.interface))
+    let v4 = Set(ipv4Routes.filter { $0.destination == "default" }.map(\.interface))
+    let split = Set(ipv4Routes.filter { $0.destination == "split" }.map(\.interface))
+    let v6 = Set(ipv6Routes.filter { $0.destination == "default" }.map(\.interface))
     return interfaces.map { iface in
-        InterfaceSnapshot(
+        let ipv4 = iface.addresses.filter { parseIPv4($0) != nil && $0 != "0.0.0.0" }
+        let ipv6 = iface.addresses.filter { parseIPv6($0) != nil }
+        let hasIPv4 = !ipv4.isEmpty
+        let tunnel = Policy.isTunnelName(iface.name)
+        let linkLocalOnly = tunnel && !hasIPv4 && ipv6.allSatisfy(isIPv6LinkLocal)
+        return InterfaceSnapshot(
             name: iface.name,
             index: iface.index,
             isUp: iface.up,
-            isUtun: Policy.isTunnelName(iface.name),
+            isUtun: tunnel,
             ownsDefaultV4: v4.contains(iface.name),
-            ownsDefaultV6: v6.contains(iface.name)
+            ownsDefaultV6: v6.contains(iface.name),
+            ownsSplitDefaultV4: split.contains(iface.name),
+            hasIPv4: hasIPv4,
+            linkLocalOnly: linkLocalOnly
         )
+    }
+}
+
+private func isTrackedDestination(_ destination: String) -> Bool {
+    destination == "default" || isSplitDestination(destination)
+}
+
+private func canonicalDestination(_ destination: String) -> String {
+    isSplitDestination(destination) ? "split" : "default"
+}
+
+private func isSplitDestination(_ destination: String) -> Bool {
+    switch destination.lowercased() {
+    case "0/1", "0.0.0.0/1", "128/1", "128.0/1", "128.0.0.0/1":
+        return true
+    default:
+        return false
     }
 }
 

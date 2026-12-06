@@ -254,8 +254,8 @@ final class CommandButton: NSButton {
             color = Palette.ink
             background = Palette.lime
         case .danger:
-            color = Palette.text
-            background = Palette.error
+            color = Palette.error
+            background = Palette.bg
         case .quiet:
             color = Palette.text
             background = Palette.field
@@ -263,6 +263,8 @@ final class CommandButton: NSButton {
         wantsLayer = true
         layer?.cornerRadius = 6
         layer?.backgroundColor = background.cgColor
+        layer?.borderWidth = kind == .danger ? 1 : 0
+        layer?.borderColor = Palette.error.cgColor
         attributedTitle = NSAttributedString(string: text, attributes: [
             .foregroundColor: color,
             .font: font as Any,
@@ -276,9 +278,24 @@ final class LampView: NSView {
     override var intrinsicContentSize: NSSize { NSSize(width: 16, height: 16) }
 
     override func draw(_ dirtyRect: NSRect) {
-        color.withAlphaComponent(0.22).setFill()
-        bounds.fill()
         color.setFill()
-        NSBezierPath(rect: bounds.insetBy(dx: 4, dy: 4)).fill()
+        NSBezierPath(rect: NSRect(x: 4, y: 4, width: 8, height: 8)).fill()
     }
+}
+
+final class SeparatorView: NSView {
+    override func draw(_ dirtyRect: NSRect) {
+        Palette.line.setStroke()
+        let path = NSBezierPath()
+        path.move(to: NSPoint(x: 0, y: bounds.midY))
+        path.line(to: NSPoint(x: bounds.width, y: bounds.midY))
+        path.lineWidth = 1
+        let dashes: [CGFloat] = [6, 6]
+        path.setLineDash(dashes, count: 2, phase: 0)
+        path.stroke()
+    }
+}
+
+final class FlippedView: NSView {
+    override var isFlipped: Bool { true }
 }
