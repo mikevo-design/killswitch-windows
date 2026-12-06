@@ -18,7 +18,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var last = IpcResponse.serviceMissing()
     private var activeEndpoints = ""
     private var activeTunnel = ""
-    private var activeLocal = true
+    private var chosenName = ""
+    private let separator = SeparatorView()
 
     private let logo = NSImageView()
     private let titleLabel = makeLabel("KILL SWITCH", size: 26, weight: .bold, color: Palette.text, mono: true)
@@ -69,10 +70,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func buildWindow() {
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 720), styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 560), styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
         window.title = "Kill Switch"
-        window.titlebarAppearsTransparent = true
-        window.titleVisibility = .hidden
         window.backgroundColor = Palette.bg
         window.appearance = NSAppearance(named: .darkAqua)
         window.isMovableByWindowBackground = true
@@ -82,17 +81,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         logo.imageScaling = .scaleProportionallyUpOrDown
         logo.wantsLayer = true
         logo.layer?.magnificationFilter = .nearest
-        logo.translatesAutoresizingMaskIntoConstraints = false
-        logo.widthAnchor.constraint(equalToConstant: 108).isActive = true
-        logo.heightAnchor.constraint(equalToConstant: 108).isActive = true
 
-        language.target = self
-        language.action = #selector(languageChanged)
         helpButton.target = self
         helpButton.action = #selector(toggleHelp)
-        helpButton.translatesAutoresizingMaskIntoConstraints = false
-        helpButton.widthAnchor.constraint(equalToConstant: 36).isActive = true
-        helpButton.heightAnchor.constraint(equalToConstant: 36).isActive = true
 
         ipField.font = .monospacedSystemFont(ofSize: 16, weight: .regular)
         ipField.textColor = Palette.text
@@ -101,79 +92,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         ipField.bezelStyle = .roundedBezel
         ipField.focusRingType = .none
         ipField.delegate = self
-        localBox.target = self
-        localBox.action = #selector(markDirty)
-        localBox.state = .on
         vpn.target = self
         vpn.action = #selector(tunnelChanged)
         actionButton.target = self
         actionButton.action = #selector(primary)
-        checkButton.target = self
-        checkButton.action = #selector(check)
         installButton.target = self
         installButton.action = #selector(install)
         removeButton.target = self
         removeButton.action = #selector(removeHelper)
 
-        let titles = NSStackView(views: [titleLabel, tagline, language])
-        titles.orientation = .vertical
-        titles.alignment = .leading
-        titles.spacing = 4
-        let header = NSStackView(views: [logo, titles, helpButton])
-        header.orientation = .horizontal
-        header.alignment = .centerY
-        header.spacing = 16
-        let stateRow = NSStackView(views: [lamp, stateLabel])
-        stateRow.orientation = .horizontal
-        stateRow.alignment = .centerY
-        stateRow.spacing = 10
-
-        let stack = NSStackView(views: [header, kicker, connection, stateRow, detail, vpnCaption, vpn, serverCaption, ipField, localBox, actionButton, checkButton, meta, serviceLabel, errorLabel, installButton, removeButton])
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 8
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        stack.detachesHiddenViews = true
-        header.translatesAutoresizingMaskIntoConstraints = false
-        header.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-        for view in [vpn, ipField, actionButton, checkButton, installButton, removeButton] {
-            view.translatesAutoresizingMaskIntoConstraints = false
-            view.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+        let content = FlippedView(frame: NSRect(x: 0, y: 0, width: 520, height: 560))
+        content.wantsLayer = true
+        content.layer?.backgroundColor = Palette.bg.cgColor
+        for view in [logo, titleLabel, tagline, helpButton, separator, kicker, connection, lamp, stateLabel, detail, vpnCaption, vpn, serverCaption, ipField, actionButton, errorLabel, installButton, removeButton] as [NSView] {
+            view.translatesAutoresizingMaskIntoConstraints = true
+            content.addSubview(view)
         }
-        actionButton.heightAnchor.constraint(equalToConstant: 48).isActive = true
-        checkButton.heightAnchor.constraint(equalToConstant: 34).isActive = true
-        installButton.heightAnchor.constraint(equalToConstant: 44).isActive = true
-        removeButton.heightAnchor.constraint(equalToConstant: 34).isActive = true
-        for label in [tagline, detail, meta, serviceLabel, errorLabel, connection] {
-            label.translatesAutoresizingMaskIntoConstraints = false
-            label.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-        }
-
-        let document = NSView()
-        document.translatesAutoresizingMaskIntoConstraints = false
-        document.addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: document.topAnchor, constant: 28),
-            stack.leadingAnchor.constraint(equalTo: document.leadingAnchor, constant: 28),
-            stack.trailingAnchor.constraint(equalTo: document.trailingAnchor, constant: -28),
-            stack.bottomAnchor.constraint(equalTo: document.bottomAnchor, constant: -28),
-        ])
-        let scroll = NSScrollView()
-        scroll.drawsBackground = false
-        scroll.hasVerticalScroller = true
-        scroll.documentView = document
-        scroll.translatesAutoresizingMaskIntoConstraints = false
-        window.contentView = NSView()
-        window.contentView?.addSubview(scroll)
-        if let content = window.contentView {
-            NSLayoutConstraint.activate([
-                scroll.topAnchor.constraint(equalTo: content.topAnchor),
-                scroll.leadingAnchor.constraint(equalTo: content.leadingAnchor),
-                scroll.trailingAnchor.constraint(equalTo: content.trailingAnchor),
-                scroll.bottomAnchor.constraint(equalTo: content.bottomAnchor),
-                document.widthAnchor.constraint(equalTo: scroll.widthAnchor),
-            ])
-        }
+        window.contentView = content
         helpText.isEditable = false
         helpText.isSelectable = true
         helpText.drawsBackground = false
@@ -211,10 +146,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         helpButton.style(.quiet, title: "?")
         helpButton.setAccessibilityLabel(catalog.t("about"))
         helpText.string = catalog.t("helpTitle") + "\n\n" + catalog.t("help")
-        rebuildLanguageMenu()
         rebuildVpnMenu()
         apply(last)
         rebuildStatusMenu()
+        layoutWindow()
     }
 
     private func rebuildLanguageMenu() {
@@ -232,24 +167,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func rebuildVpnMenu() {
-        let selected = dirty ? ((vpn.selectedItem?.representedObject as? String) ?? activeTunnel) : activeTunnel
+        let names = last.candidates.map(\.name)
+        suppress = true
         vpn.removeAllItems()
-        vpn.addItem(withTitle: catalog.t("selectVpn"))
-        vpn.lastItem?.representedObject = ""
-        var names = last.candidates.map(\.name)
-        if !last.tunnel.isEmpty && !names.contains(last.tunnel) { names.append(last.tunnel) }
+        if names.count != 1 {
+            vpn.addItem(withTitle: catalog.t("selectVpn"))
+            vpn.lastItem?.representedObject = ""
+        }
         for name in names {
-            let candidate = last.candidates.first { $0.name == name }
-            var title = name
-            if let candidate {
-                title += candidate.up ? " · UP" : " · DOWN"
-                if candidate.defaultRoute { title += " · default" }
-            }
-            vpn.addItem(withTitle: title)
+            let up = last.candidates.first { $0.name == name }?.up != false
+            vpn.addItem(withTitle: name + " · " + (up ? "Up" : "Down"))
             vpn.lastItem?.representedObject = name
         }
-        let match = vpn.itemArray.firstIndex { ($0.representedObject as? String) == selected } ?? 0
-        vpn.selectItem(at: match)
+        let match = vpn.itemArray.firstIndex { ($0.representedObject as? String) == chosenName } ?? 0
+        if !vpn.itemArray.isEmpty { vpn.selectItem(at: match) }
+        suppress = false
+        let several = names.count > 1
+        vpn.isHidden = !several
+        vpnCaption.isHidden = !several
     }
 
     private func apply(_ response: IpcResponse) {
@@ -262,11 +197,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             suppress = true
             activeEndpoints = response.endpoints.joined(separator: ",")
             activeTunnel = response.tunnel
-            activeLocal = response.allowLocalNetwork
-            ipField.stringValue = activeEndpoints
-            localBox.state = activeLocal ? .on : .off
+            if !activeEndpoints.isEmpty { ipField.stringValue = activeEndpoints }
             suppress = false
         }
+        rememberTunnel(response)
         rebuildVpnMenu()
         if !service {
             stateLabel.stringValue = catalog.t("setupTitle")
@@ -281,26 +215,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         } else if response.error.isEmpty && response.monitorError.isEmpty {
             stateLabel.stringValue = catalog.t("checking")
             detail.stringValue = catalog.t("checkingDetail")
-            connection.stringValue = catalog.t("vpnUnselected")
+            connection.stringValue = connectionText(response)
             lamp.color = Palette.muted
         } else {
             stateLabel.stringValue = catalog.t("unknown")
             detail.stringValue = catalog.t("unknownDetail")
-            connection.stringValue = catalog.t("vpnUnselected")
+            connection.stringValue = connectionText(response)
             lamp.color = Palette.error
         }
-        let others = response.others.isEmpty ? catalog.t("none") : response.others.joined(separator: ", ")
-        meta.stringValue = response.tunnel.isEmpty ? catalog.t("metaMissing", others) : catalog.t("meta", response.tunnel, others)
-        let automatic = response.automatic ? catalog.t("autoControlOn") : catalog.t("autoControlOff")
-        serviceLabel.stringValue = (service ? catalog.t("serviceRunning") : catalog.t("serviceMissing")) + "\n" + automatic
         let message = !response.error.isEmpty && response.error != "KS:serviceMissing" ? response.error : response.monitorError
         var shown = catalog.present(message)
-        if response.ambiguous && response.vpnState == "UNSELECTED" && shown.isEmpty { shown = catalog.t("ambiguousVpn") }
+        if chosenName.isEmpty && response.ambiguous && response.vpnState == "UNSELECTED" && shown.isEmpty {
+            shown = catalog.t("ambiguousVpn")
+        }
         errorLabel.stringValue = service ? shown : ""
         errorLabel.isHidden = errorLabel.stringValue.isEmpty
         installButton.isHidden = service
         actionButton.isHidden = !service
-        checkButton.isHidden = !service
         removeButton.isHidden = !service
         vpn.isEnabled = service && !busy
         ipField.isEnabled = !busy
@@ -308,27 +239,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         updateButtons()
         updateMascot()
         rebuildStatusMenu()
+        layoutWindow()
     }
 
     private func connectionText(_ response: IpcResponse) -> String {
-        switch response.vpnState {
-        case "UP":
-            return response.tunnel.isEmpty ? catalog.t("vpnUp") : response.tunnel
-        case "DOWN":
-            return response.tunnel.isEmpty ? catalog.t("vpnDown") : response.tunnel + " · " + catalog.t("vpnDown")
-        case "MISSING":
-            return response.tunnel.isEmpty ? catalog.t("vpnMissing") : response.tunnel + " · " + catalog.t("vpnMissing")
-        default:
-            return catalog.t("vpnUnselected")
+        if chosenName.isEmpty {
+            return response.vpnState == "MISSING" ? catalog.t("vpnMissing") : catalog.t("vpnUnselected")
         }
+        if response.vpnState == "MISSING" { return chosenName + " · " + catalog.t("vpnMissing") }
+        if response.vpnState == "DOWN" { return chosenName + " · " + catalog.t("vpnDown") }
+        return chosenName
+    }
+
+    private func rememberTunnel(_ response: IpcResponse) {
+        let names = response.candidates.map(\.name)
+        if names.count == 1 {
+            chosenName = names[0]
+        } else if !chosenName.isEmpty && !names.contains(chosenName) {
+            chosenName = names.contains(response.tunnel) ? response.tunnel : ""
+        } else if chosenName.isEmpty && names.contains(response.tunnel) {
+            chosenName = response.tunnel
+        }
+        if !dirty { activeTunnel = chosenName }
     }
 
     private func updateButtons() {
         installButton.style(.primary, title: catalog.t("installService"))
-        checkButton.style(.quiet, title: catalog.t("check"))
         removeButton.style(.quiet, title: catalog.t("removeHelper"))
         actionButton.isEnabled = !busy
-        checkButton.isEnabled = !busy
         installButton.isEnabled = !busy
         removeButton.isEnabled = !busy
         if busy {
@@ -349,9 +287,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func fieldsDirty() -> Bool {
-        canon(ipField.stringValue) != canon(activeEndpoints)
-            || selectedTunnel() != activeTunnel
-            || ((localBox.state == .on) != activeLocal)
+        canon(ipField.stringValue) != canon(activeEndpoints) || chosenName != activeTunnel
     }
 
     private func updateMascot() {
@@ -410,7 +346,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             send(IpcRequest(cmd: "off"))
             return
         }
-        send(IpcRequest(cmd: "on", endpoints: typedEndpoints(), allowLocalNetwork: localBox.state == .on, tunnel: selectedTunnel()))
+        let tunnel = chosenName
+        guard !tunnel.isEmpty else {
+            showError(catalog.t("selectVpn"))
+            return
+        }
+        do {
+            let addresses = try Policy.parseEndpointList(ipField.stringValue)
+            send(IpcRequest(cmd: "on", endpoints: addresses, allowLocalNetwork: true, tunnel: tunnel))
+        } catch let error as PolicyError {
+            switch error {
+            case .invalidEndpoint(let token):
+                showError(catalog.t("invalidIp", token))
+            case .invalidTunnel:
+                showError(catalog.t("selectVpn"))
+            case .needEndpoint:
+                showError(catalog.t("needIp"))
+            }
+        } catch {
+            showError(catalog.t("needIp"))
+        }
+    }
+
+    private func showError(_ text: String) {
+        errorLabel.stringValue = text
+        errorLabel.isHidden = text.isEmpty
+        layoutWindow()
     }
 
     @objc private func check() { refresh(background: false) }
@@ -439,8 +400,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc private func tunnelChanged() {
         if suppress { return }
+        chosenName = selectedTunnel()
         dirty = true
+        connection.stringValue = chosenName.isEmpty ? catalog.t("vpnUnselected") : chosenName
+        errorLabel.stringValue = ""
+        errorLabel.isHidden = true
         updateButtons()
+        layoutWindow()
     }
 
     @objc private func markDirty() {
@@ -549,7 +515,71 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         updateButtons()
         vpn.isEnabled = service && !busy
         ipField.isEnabled = !busy
-        localBox.isEnabled = !busy
+    }
+
+    private func layoutWindow() {
+        let width: CGFloat = 520
+        let pad: CGFloat = 32
+        let x = pad
+        let contentWidth = width - pad * 2
+        logo.frame = NSRect(x: x, y: 8, width: 112, height: 100)
+        titleLabel.frame = NSRect(x: 156, y: 18, width: 280, height: 34)
+        tagline.preferredMaxLayoutWidth = 300
+        tagline.frame = NSRect(x: 156, y: 54, width: 300, height: measured(tagline, width: 300))
+        helpButton.frame = NSRect(x: width - pad - 28, y: 14, width: 28, height: 28)
+        separator.frame = NSRect(x: pad, y: 118, width: contentWidth, height: 8)
+        var y: CGFloat = 136
+        let kickerHeight = measured(kicker, width: contentWidth)
+        kicker.frame = NSRect(x: x, y: y, width: contentWidth, height: kickerHeight)
+        y += kickerHeight + 6
+        let connectionHeight = measured(connection, width: contentWidth)
+        connection.frame = NSRect(x: x, y: y, width: contentWidth, height: connectionHeight)
+        y += connectionHeight + 16
+        let stateHeight = measured(stateLabel, width: contentWidth - 26)
+        lamp.frame = NSRect(x: x, y: y + max(0, (stateHeight - 16) / 2), width: 16, height: 16)
+        stateLabel.frame = NSRect(x: x + 26, y: y, width: contentWidth - 26, height: stateHeight)
+        y += stateHeight + 8
+        let detailHeight = measured(detail, width: contentWidth)
+        detail.frame = NSRect(x: x, y: y, width: contentWidth, height: detailHeight)
+        y += detailHeight + 16
+        if !vpn.isHidden {
+            let captionHeight = measured(vpnCaption, width: contentWidth)
+            vpnCaption.frame = NSRect(x: x, y: y, width: contentWidth, height: captionHeight)
+            y += captionHeight + 6
+            vpn.frame = NSRect(x: x, y: y, width: contentWidth, height: 36)
+            y += 44
+        }
+        let serverHeight = measured(serverCaption, width: contentWidth)
+        serverCaption.frame = NSRect(x: x, y: y, width: contentWidth, height: serverHeight)
+        y += serverHeight + 8
+        ipField.frame = NSRect(x: x, y: y, width: contentWidth, height: 44)
+        y += 58
+        if !actionButton.isHidden {
+            actionButton.frame = NSRect(x: x, y: y, width: contentWidth, height: 48)
+            y += 60
+        }
+        if !errorLabel.isHidden {
+            let errorHeight = measured(errorLabel, width: contentWidth)
+            errorLabel.frame = NSRect(x: x, y: y, width: contentWidth, height: errorHeight)
+            y += errorHeight + 10
+        }
+        if !installButton.isHidden {
+            installButton.frame = NSRect(x: x, y: y, width: contentWidth, height: 44)
+            y += 52
+        }
+        if !removeButton.isHidden {
+            removeButton.frame = NSRect(x: x, y: y, width: contentWidth, height: 32)
+            y += 40
+        }
+        y += 16
+        window.setContentSize(NSSize(width: width, height: y))
+    }
+
+    private func measured(_ label: NSTextField, width: CGFloat) -> CGFloat {
+        label.preferredMaxLayoutWidth = width
+        let bounds = NSRect(x: 0, y: 0, width: width, height: 2000)
+        let height = label.cell?.cellSize(forBounds: bounds).height ?? 20
+        return max(18, ceil(height))
     }
 
     private func selectedTunnel() -> String {

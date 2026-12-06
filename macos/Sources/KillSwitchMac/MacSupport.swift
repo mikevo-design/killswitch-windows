@@ -51,25 +51,52 @@ final class Catalog {
     }
 
     private static func load(_ code: String) -> [String: String]? {
-        let candidates = [
-            Bundle.module.url(forResource: code, withExtension: "xml", subdirectory: "locales"),
-            Bundle.module.url(forResource: code, withExtension: "xml"),
-            Bundle.module.resourceURL?.appendingPathComponent("locales").appendingPathComponent("\(code).xml"),
-            Bundle.module.resourceURL?.appendingPathComponent("\(code).xml"),
-        ]
-        for case let url? in candidates {
-            if let text = try? String(contentsOf: url, encoding: .utf8) { return Locales.parse(text) }
-        }
-        return nil
+        guard let url = bundledResource(code, "xml", subdirectory: "locales") ?? bundledResource(code, "xml") else { return nil }
+        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        let parsed = Locales.parse(text)
+        return parsed.isEmpty ? nil : parsed
     }
 }
 
+/// SwiftPM's generated `Bundle.module` fatalErrors when this executable is
+/// assembled into an .app by hand. The resource bundle is copied to
+/// Contents/Resources, which that accessor does not reliably search.
+/// Missing files return nil so launch can continue.
 func bundledResource(_ name: String, _ ext: String, subdirectory: String? = nil) -> URL? {
-    if let url = Bundle.module.url(forResource: name, withExtension: ext, subdirectory: subdirectory) { return url }
-    if let url = Bundle.module.url(forResource: name, withExtension: ext) { return url }
-    guard let root = Bundle.module.resourceURL else { return nil }
-    let nested = (subdirectory.map { root.appendingPathComponent($0) } ?? root).appendingPathComponent("\(name).\(ext)")
-    return FileManager.default.fileExists(atPath: nested.path) ? nested : nil
+    let fileName = "\(name).\(ext)"
+    for root in resourceRoots() {
+        let bases = subdirectory.map { [root.appendingPathComponent($0), root] } ?? [root]
+        for base in bases {
+            let url = base.appendingPathComponent(fileName)
+            if FileManager.default.fileExists(atPath: url.path) { return url }
+        }
+    }
+    return nil
+}
+
+private func resourceRoots() -> [URL] {
+    let bundleName = "KillSwitchMac_KillSwitchMac.bundle"
+    let executableDir = Bundle.main.executableURL?.deletingLastPathComponent()
+        ?? URL(fileURLWithPath: CommandLine.arguments.first ?? ".").deletingLastPathComponent()
+    let contentsDir = executableDir.deletingLastPathComponent()
+    let candidates = [
+        Bundle.main.resourceURL?.appendingPathComponent(bundleName),
+        contentsDir.appendingPathComponent("Resources").appendingPathComponent(bundleName),
+        Bundle.main.bundleURL.appendingPathComponent("Contents/Resources").appendingPathComponent(bundleName),
+        executableDir.appendingPathComponent(bundleName),
+        Bundle.main.resourceURL,
+        contentsDir.appendingPathComponent("Resources"),
+        executableDir,
+    ]
+    var seen = Set<String>()
+    var roots: [URL] = []
+    for case let url? in candidates {
+        let path = url.path
+        if seen.insert(path).inserted, FileManager.default.fileExists(atPath: path) {
+            roots.append(url)
+        }
+    }
+    return roots
 }
 
 func helperBinary() -> URL? {
@@ -227,8 +254,8 @@ final class CommandButton: NSButton {
             color = Palette.ink
             background = Palette.lime
         case .danger:
-            color = Palette.text
-            background = Palette.error
+            color = Palette.error
+            background = Palette.bg
         case .quiet:
             color = Palette.text
             background = Palette.field
@@ -236,6 +263,8 @@ final class CommandButton: NSButton {
         wantsLayer = true
         layer?.cornerRadius = 6
         layer?.backgroundColor = background.cgColor
+        layer?.borderWidth = kind == .danger ? 1 : 0
+        layer?.borderColor = Palette.error.cgColor
         attributedTitle = NSAttributedString(string: text, attributes: [
             .foregroundColor: color,
             .font: font as Any,
@@ -249,9 +278,24 @@ final class LampView: NSView {
     override var intrinsicContentSize: NSSize { NSSize(width: 16, height: 16) }
 
     override func draw(_ dirtyRect: NSRect) {
-        color.withAlphaComponent(0.22).setFill()
-        bounds.fill()
         color.setFill()
-        NSBezierPath(rect: bounds.insetBy(dx: 4, dy: 4)).fill()
+        NSBezierPath(rect: NSRect(x: 4, y: 4, width: 8, height: 8)).fill()
     }
+}
+
+final class SeparatorView: NSView {
+    override func draw(_ dirtyRect: NSRect) {
+        Palette.line.setStroke()
+        let path = NSBezierPath()
+        path.move(to: NSPoint(x: 0, y: bounds.midY))
+        path.line(to: NSPoint(x: bounds.width, y: bounds.midY))
+        path.lineWidth = 1
+        let dashes: [CGFloat] = [6, 6]
+        path.setLineDash(dashes, count: 2, phase: 0)
+        path.stroke()
+    }
+}
+
+final class FlippedView: NSView {
+    override var isFlipped: Bool { true }
 }

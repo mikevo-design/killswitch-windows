@@ -210,15 +210,15 @@ final class Controller {
                 config.pinnedIndex = nil
             } else if !Policy.isTunnelName(tunnel) {
                 return reject("KS:selectVpn")
-            } else if let interface = system.interfaces.first(where: { $0.name == tunnel }) {
+            } else if let snap = system.snapshots.first(where: { $0.name == tunnel }), snap.isVpnCandidate {
                 config.pinnedName = tunnel
-                config.pinnedIndex = interface.index
+                config.pinnedIndex = snap.index
             } else {
                 return reject("KS:selectVpn")
             }
         }
         let decision = reconcile(pin: config.pin, interfaces: system.snapshots)
-        if decision.vpnState == .unselected {
+        if decision.vpnState != .up || decision.tunnel == nil {
             return reject(decision.ambiguous ? "KS:ambiguousVpn" : "KS:selectVpn")
         }
         config.enabled = true
@@ -307,11 +307,11 @@ final class Controller {
     }
 
     private func describe(config: GuardConfig, system: SystemView, decision: ReconcileResult, state: String, monitor: String, pfEnabled: Bool, anchorLoaded: Bool) -> IpcResponse {
-        let candidates = system.snapshots.filter(\.isUtun).map { interface in
-            IpcCandidate(name: interface.name, up: interface.isUp, index: interface.index ?? -1, defaultRoute: interface.ownsDefaultRoute)
+        let candidates = system.snapshots.filter(\.isVpnCandidate).map { interface in
+            IpcCandidate(name: interface.name, up: interface.isUp, index: interface.index ?? -1, defaultRoute: interface.ownsDefaultV4 || interface.ownsSplitDefaultV4)
         }
         let others = system.interfaces.filter { $0.up && $0.name != "lo0" && !Policy.isTunnelName($0.name) }.map(\.name)
-        let shownTunnel = decision.tunnel ?? config.pinnedName
+        let shownTunnel = decision.tunnel ?? ""
         return IpcResponse(
             ok: monitor.isEmpty,
             state: state,

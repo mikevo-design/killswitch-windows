@@ -23,17 +23,28 @@ public struct InterfaceSnapshot: Equatable {
     public var isUtun: Bool
     public var ownsDefaultV4: Bool
     public var ownsDefaultV6: Bool
+    public var ownsSplitDefaultV4: Bool
+    public var hasIPv4: Bool
+    public var linkLocalOnly: Bool
 
-    public init(name: String, index: Int?, isUp: Bool, isUtun: Bool, ownsDefaultV4: Bool, ownsDefaultV6: Bool) {
+    public init(name: String, index: Int?, isUp: Bool, isUtun: Bool, ownsDefaultV4: Bool, ownsDefaultV6: Bool, ownsSplitDefaultV4: Bool = false, hasIPv4: Bool = false, linkLocalOnly: Bool = false) {
         self.name = name
         self.index = index
         self.isUp = isUp
         self.isUtun = isUtun
         self.ownsDefaultV4 = ownsDefaultV4
         self.ownsDefaultV6 = ownsDefaultV6
+        self.ownsSplitDefaultV4 = ownsSplitDefaultV4
+        self.hasIPv4 = hasIPv4
+        self.linkLocalOnly = linkLocalOnly
     }
 
-    public var ownsDefaultRoute: Bool { ownsDefaultV4 || ownsDefaultV6 }
+    public var ownsDefaultRoute: Bool { ownsDefaultV4 || ownsDefaultV6 || ownsSplitDefaultV4 }
+
+    /// A real VPN tunnel. Apple system utuns that only have IPv6 link-local addresses are not candidates.
+    public var isVpnCandidate: Bool {
+        isUtun && isUp && !linkLocalOnly && (hasIPv4 || ownsDefaultV4 || ownsSplitDefaultV4)
+    }
 }
 
 public enum VpnPresence: String, Equatable {
@@ -60,7 +71,7 @@ public struct ReconcileResult: Equatable {
 }
 
 public func reconcile(pin: TunnelPin, interfaces: [InterfaceSnapshot]) -> ReconcileResult {
-    let defaults = defaultRouteUtuns(interfaces)
+    let candidates = interfaces.filter(\.isVpnCandidate)
 
     func unchanged(_ state: VpnPresence, tunnel: String?, ambiguous: Bool) -> ReconcileResult {
         ReconcileResult(tunnel: tunnel, vpnState: state, pin: pin, changedPin: false, ambiguous: ambiguous)
@@ -71,22 +82,20 @@ public func reconcile(pin: TunnelPin, interfaces: [InterfaceSnapshot]) -> Reconc
         return ReconcileResult(tunnel: iface.name, vpnState: .up, pin: next, changedPin: next != pin, ambiguous: false)
     }
 
-    func uniqueDefault(excluding name: String? = nil) -> InterfaceSnapshot? {
-        let matches = defaults.filter { name == nil || $0.name != name }
-        let names = Set(matches.map(\.name))
+    func onlyCandidate() -> InterfaceSnapshot? {
+        let names = Set(candidates.map(\.name))
         guard names.count == 1 else { return nil }
-        return matches.first { $0.name == names.first }
+        return candidates.first { $0.name == names.first }
     }
 
     guard let pinnedName = pin.name else {
-        if let one = uniqueDefault() { return adopt(one) }
-        return unchanged(.unselected, tunnel: nil, ambiguous: Set(defaults.map(\.name)).count > 1)
+        if let one = onlyCandidate() { return adopt(one) }
+        return unchanged(.unselected, tunnel: nil, ambiguous: candidates.count > 1)
     }
 
-    let match = interfaces.first { $0.isUtun && $0.name == pinnedName }
-    if let match {
+    if let match = candidates.first(where: { $0.name == pinnedName }) {
         let indexAgrees = pin.index == nil || match.index == nil || pin.index == match.index
-        if indexAgrees && match.isUp {
+        if indexAgrees {
             var next = pin
             var changed = false
             if pin.index == nil, let index = match.index {
@@ -95,24 +104,22 @@ public func reconcile(pin: TunnelPin, interfaces: [InterfaceSnapshot]) -> Reconc
             }
             return ReconcileResult(tunnel: match.name, vpnState: .up, pin: next, changedPin: changed, ambiguous: false)
         }
-        if indexAgrees && !match.isUp {
-            if pin.followDefaultRoute, let replacement = uniqueDefault(excluding: match.name) {
-                return adopt(replacement)
-            }
-            return unchanged(.down, tunnel: nil, ambiguous: Set(defaults.map(\.name)).count > 1)
-        }
-        if pin.followDefaultRoute, let replacement = uniqueDefault() {
+        if pin.followDefaultRoute, let replacement = onlyCandidate() {
             return adopt(replacement)
         }
-        return unchanged(.missing, tunnel: nil, ambiguous: Set(defaults.map(\.name)).count > 1)
+        return unchanged(.missing, tunnel: nil, ambiguous: candidates.count > 1)
     }
 
-    if pin.followDefaultRoute, let replacement = uniqueDefault() {
+    let named = interfaces.first { $0.isUtun && $0.name == pinnedName && !$0.linkLocalOnly }
+    if let named, !named.isUp, pin.index == nil || named.index == nil || pin.index == named.index {
+        if pin.followDefaultRoute, let replacement = onlyCandidate() {
+            return adopt(replacement)
+        }
+        return unchanged(.down, tunnel: nil, ambiguous: candidates.count > 1)
+    }
+
+    if pin.followDefaultRoute, let replacement = onlyCandidate() {
         return adopt(replacement)
     }
-    return unchanged(.missing, tunnel: nil, ambiguous: Set(defaults.map(\.name)).count > 1)
-}
-
-private func defaultRouteUtuns(_ interfaces: [InterfaceSnapshot]) -> [InterfaceSnapshot] {
-    interfaces.filter { $0.isUtun && $0.isUp && $0.ownsDefaultRoute }
+    return unchanged(.missing, tunnel: nil, ambiguous: candidates.count > 1)
 }

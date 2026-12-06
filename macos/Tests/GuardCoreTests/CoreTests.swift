@@ -68,8 +68,8 @@ final class ReconcileTests: XCTestCase {
     func testUnselectedAdoptsTheOnlyDefaultRouteTunnel() {
         let result = reconcile(pin: pin(nil), interfaces: [
             iface("en0", 6, up: true, utun: false, v4: true),
-            iface("utun3", 12, up: true, utun: true),
-            iface("utun4", 18, up: true, utun: true, v4: true),
+            iface("utun3", 12, up: true, utun: true, linkLocalOnly: true),
+            iface("utun4", 18, up: true, utun: true, v4: true, ipv4: true),
         ])
         XCTAssertEqual(result.tunnel, "utun4")
         XCTAssertEqual(result.vpnState, .up)
@@ -117,13 +117,13 @@ final class ReconcileTests: XCTestCase {
             iface("utun4", 21, up: true, utun: true),
             iface("utun7", 22, up: true, utun: true, v4: true),
         ])
-        XCTAssertEqual(moved.tunnel, "utun7")
-        XCTAssertEqual(moved.pin.index, 22)
+        XCTAssertNil(moved.tunnel)
+        XCTAssertTrue(moved.ambiguous)
 
-        let unclear = reconcile(pin: pin("utun4", 10), interfaces: [iface("utun4", 21, up: true, utun: true)])
-        XCTAssertNil(unclear.tunnel)
-        XCTAssertEqual(unclear.vpnState, .missing)
-        XCTAssertEqual(unclear.pin.name, "utun4")
+        let only = reconcile(pin: pin("utun4", 10), interfaces: [iface("utun4", 21, up: true, utun: true, ipv4: true)])
+        XCTAssertEqual(only.tunnel, "utun4")
+        XCTAssertEqual(only.pin.index, 21)
+        XCTAssertEqual(only.vpnState, .up)
     }
 
     func testDownTunnelDoesNotMoveUnlessAnotherOwnsTheDefaultRoute() {
@@ -156,12 +156,63 @@ final class ReconcileTests: XCTestCase {
         XCTAssertEqual(held.pin.name, "utun4")
     }
 
+    func testLinkLocalSystemTunnelsAreNotVpnCandidates() {
+        let result = reconcile(pin: pin(nil), interfaces: [
+            iface("utun0", 1, up: true, utun: true, v6: true, linkLocalOnly: true),
+            iface("utun1", 2, up: true, utun: true, v6: true, linkLocalOnly: true),
+            iface("utun5", 5, up: true, utun: true, v6: true, linkLocalOnly: true),
+            iface("utun4", 18, up: true, utun: true, ipv4: true),
+            iface("en0", 6, up: true, utun: false, v4: true),
+        ])
+        XCTAssertEqual(result.tunnel, "utun4")
+        XCTAssertEqual(result.vpnState, .up)
+        XCTAssertFalse(result.ambiguous)
+        XCTAssertFalse(iface("utun0", 1, up: true, utun: true, v6: true, linkLocalOnly: true).isVpnCandidate)
+        XCTAssertTrue(iface("utun4", 18, up: true, utun: true, ipv4: true).isVpnCandidate)
+    }
+
+    func testSplitDefaultRouteMarksTheTunnel() {
+        let routes = parseNetstat("""
+        Destination        Gateway            Flags        Netif Expire
+        default            192.168.1.1        UGSc         en0
+        0/1                198.18.0.1         UGSc         utun4
+        128.0/1            198.18.0.1         UGSc         utun4
+        """)
+        XCTAssertEqual(routes.filter { $0.destination == "split" }.map(\.interface), ["utun4", "utun4"])
+        let snapshots = interfaceSnapshots(
+            interfaces: [RawInterface(name: "utun4", up: true, index: 18, addresses: ["198.18.0.1", "fe80::1"])],
+            ipv4Routes: routes,
+            ipv6Routes: []
+        )
+        XCTAssertEqual(snapshots.first?.hasIPv4, true)
+        XCTAssertEqual(snapshots.first?.ownsSplitDefaultV4, true)
+        XCTAssertEqual(snapshots.first?.linkLocalOnly, false)
+        XCTAssertEqual(snapshots.first?.isVpnCandidate, true)
+        let systemOnly = interfaceSnapshots(
+            interfaces: [RawInterface(name: "utun0", up: true, index: 1, addresses: ["fe80::abcd"])],
+            ipv4Routes: [],
+            ipv6Routes: [RouteLine(destination: "default", interface: "utun0")]
+        )
+        XCTAssertEqual(systemOnly.first?.linkLocalOnly, true)
+        XCTAssertEqual(systemOnly.first?.isVpnCandidate, false)
+    }
+
     private func pin(_ name: String?, _ index: Int? = nil) -> TunnelPin {
         TunnelPin(name: name, index: index, followDefaultRoute: true)
     }
 
-    private func iface(_ name: String, _ index: Int, up: Bool, utun: Bool, v4: Bool = false, v6: Bool = false) -> InterfaceSnapshot {
-        InterfaceSnapshot(name: name, index: index, isUp: up, isUtun: utun, ownsDefaultV4: v4, ownsDefaultV6: v6)
+    private func iface(_ name: String, _ index: Int, up: Bool, utun: Bool, v4: Bool = false, v6: Bool = false, ipv4: Bool? = nil, linkLocalOnly: Bool = false, split: Bool = false) -> InterfaceSnapshot {
+        InterfaceSnapshot(
+            name: name,
+            index: index,
+            isUp: up,
+            isUtun: utun,
+            ownsDefaultV4: v4,
+            ownsDefaultV6: v6,
+            ownsSplitDefaultV4: split,
+            hasIPv4: ipv4 ?? (utun && !linkLocalOnly),
+            linkLocalOnly: linkLocalOnly
+        )
     }
 }
 
