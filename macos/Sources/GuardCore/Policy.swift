@@ -58,8 +58,13 @@ public struct Policy: Equatable {
     public var rules: String {
         var lines = [
             "# Kill Switch anchor \(Self.anchor). Loaded only into that anchor.",
+            "# Server exceptions are not tied to an interface: the VPN may bind its upstream",
+            "# socket to a physical NIC while the routing table sends that address via the tunnel.",
             "pass quick on lo0 all no state",
         ]
+        for endpoint in endpoints {
+            lines.append(contentsOf: Self.endpointRules(endpoint))
+        }
         if let tunnel {
             lines.append("pass out quick on \(tunnel) all no state")
         }
@@ -67,9 +72,6 @@ public struct Policy: Equatable {
         lines.append("pass out quick inet6 proto udp from any port 546 to any port 547 no state")
         lines.append("block drop out quick proto tcp to any port 53")
         lines.append("block drop out quick proto udp to any port 53")
-        for endpoint in endpoints {
-            lines.append("pass out quick inet to \(endpoint) no state")
-        }
         lines.append("pass out quick inet to 169.254.0.0/16 no state")
         lines.append("pass out quick inet to 224.0.0.0/4 no state")
         lines.append("pass out quick inet to 255.255.255.255 no state")
@@ -93,5 +95,18 @@ public struct Policy: Equatable {
 
     public static func anchorIsLoaded(_ rules: String) -> Bool {
         rules.contains("block drop out quick all")
+    }
+
+    /// Interface-agnostic allow for the VPN server, both directions, with state.
+    /// `flags any` lets a non-SYN packet recreate state after a flush.
+    static func endpointRules(_ endpoint: String) -> [String] {
+        [
+            "pass in quick inet proto tcp from \(endpoint) to any flags any keep state",
+            "pass out quick inet proto tcp from any to \(endpoint) flags any keep state",
+            "pass in quick inet proto udp from \(endpoint) to any keep state",
+            "pass out quick inet proto udp from any to \(endpoint) keep state",
+            "pass in quick inet proto icmp from \(endpoint) to any keep state",
+            "pass out quick inet proto icmp from any to \(endpoint) keep state",
+        ]
     }
 }

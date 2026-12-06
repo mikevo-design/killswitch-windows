@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0-preview.3 — 2026-12-06
+
+- macOS launch no longer crashes before the window opens.
+- Apple system utun interfaces are not offered as the VPN.
+- The selected tunnel is kept, and the window follows the Windows layout.
+- Protection does not turn on without a tunnel and a server address.
+- The VPN server is allowed on any interface, with state, before the tunnel and DNS blocks. A client that binds its upstream socket to the physical NIC keeps working while the default route is the tunnel.
+
 ## 0.4.0-preview.1 — 2026-12-05
 
 macOS app and background helper, alongside the existing Windows preview.
