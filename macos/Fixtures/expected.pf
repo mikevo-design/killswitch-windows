@@ -1,4 +1,17 @@
-pass out quick on lo0 all
-pass out quick on utun4 all
+# Kill Switch anchor com.apple/killswitch. Loaded only into that anchor.
+pass quick on lo0 all no state
+pass out quick on utun4 all no state
+pass out quick inet proto udp from any port 68 to any port 67 no state
+pass out quick inet6 proto udp from any port 546 to any port 547 no state
+block drop out quick proto tcp to any port 53
+block drop out quick proto udp to any port 53
 pass out quick inet to 203.0.113.42 no state
-block drop out quick on ! utun4 all
+pass out quick inet to 169.254.0.0/16 no state
+pass out quick inet to 224.0.0.0/4 no state
+pass out quick inet to 255.255.255.255 no state
+pass out quick inet6 to fe80::/10 no state
+pass out quick inet6 to ff00::/8 no state
+pass out quick inet to 10.0.0.0/8 no state
+pass out quick inet to 172.16.0.0/12 no state
+pass out quick inet to 192.168.0.0/16 no state
+block drop out quick all

@@ -1,27 +1,65 @@
-name: macOS experimental
-on: [push, pull_request, workflow_dispatch]
+name: macOS build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
 permissions:
   contents: read
 jobs:
   build:
     runs-on: macos-15
-    defaults:
-      run:
-        working-directory: macos
     steps:
       - uses: actions/checkout@v4
-      - run: swift test
-      - name: Parse PF fixture without loading rules
+      - name: Test, build, and package
+        env:
+          MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          MACOS_NOTARY_APPLE_ID: ${{ secrets.MACOS_NOTARY_APPLE_ID }}
+          MACOS_NOTARY_PASSWORD: ${{ secrets.MACOS_NOTARY_PASSWORD }}
+          MACOS_NOTARY_TEAM_ID: ${{ secrets.MACOS_NOTARY_TEAM_ID }}
+        run: bash macos/build.sh
+      - name: Syntax-check generated PF rules
         run: |
-          sed 's/utun4/lo0/g' Fixtures/expected.pf > "$RUNNER_TEMP/killswitch-syntax.pf"
-          sudo /sbin/pfctl -nf "$RUNNER_TEMP/killswitch-syntax.pf"
-      - run: bash build.sh
+          find macos/.build -name RuleDump -type f
+          macos/.build/release/RuleDump > "$RUNNER_TEMP/rules.pf"
+          macos/.build/release/RuleDump none 203.0.113.42 nolocal > "$RUNNER_TEMP/rules-strict.pf"
+          sudo /sbin/pfctl -nf "$RUNNER_TEMP/rules.pf"
+          sudo /sbin/pfctl -nf "$RUNNER_TEMP/rules-strict.pf"
       - name: Validate bundle
         run: |
-          plutil -lint 'dist/Kill Switch.app/Contents/Info.plist'
-          codesign --verify --deep --strict 'dist/Kill Switch.app'
-          test -d 'dist/Kill Switch.app/Contents/Resources/KillSwitchMac_KillSwitchMac.bundle'
+          find "macos/dist/Kill Switch.app/Contents" -maxdepth 4 -type f | sort
+          plutil -lint "macos/dist/Kill Switch.app/Contents/Info.plist"
+          codesign --verify --deep --strict "macos/dist/Kill Switch.app"
+          test -x "macos/dist/Kill Switch.app/Contents/MacOS/KillSwitchMac"
+          test -x "macos/dist/Kill Switch.app/Contents/MacOS/KillSwitchHelper"
+          bundle="macos/dist/Kill Switch.app/Contents/Resources/KillSwitchMac_KillSwitchMac.bundle"
+          test -f "$bundle/install.sh"
+          test -f "$bundle/locales/en.xml" -o -f "$bundle/en.xml"
+          test -f "$bundle/logo.png"
       - uses: actions/upload-artifact@v4
         with:
-          name: macos-experimental
-          path: macos/dist/*.zip
+          name: killswitch-macos
+          if-no-files-found: error
+          path: |
+            macos/dist/*.zip
+            macos/dist/*.dmg
+            macos/dist/*.sha256
+  release:
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: killswitch-macos
+          path: dist
+      - name: Attach macOS build to the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find dist -type f -print
+          gh release upload "${{ github.event.release.tag_name }}" $(find dist -type f) --clobber

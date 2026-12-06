@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0-preview.1 — 2026-12-05
+
+macOS app and background helper, alongside the existing Windows preview.
+
+- Menu-bar app (English, Russian, Spanish, Simplified Chinese) and a LaunchDaemon that keeps PF rules loaded when the window is closed, after reboot, and after sleep.
+- Outbound IPv4 and IPv6 outside the tunnel are blocked, including DNS. The VPN server, loopback, DHCP, link-local, multicast, and an optional private-network exception stay reachable.
+- Existing PF states classified as leaks are removed without flushing the global state table.
+- A `utun` interface that disappears or changes index is adopted again when it is the only tunnel carrying the default route.
+- GitHub Actions builds an ad-hoc signed app, ZIP, and DMG on `macos-15`. Developer ID signing and notarization run when the repository secrets are set. A published GitHub Release gets those macOS files attached.
+- Windows app and `build.yml` are unchanged.
+
+No live macOS leak test was run. DNS, IPv6, VPN loss, reboot, and sleep are listed in `docs/macos-leak-tests.md` and are still unchecked. The CI `pfctl -nf` step only checks that the rules parse.
+
 ## 0.3.0-preview.1 — 2026-12-05
 
 First public preview.
