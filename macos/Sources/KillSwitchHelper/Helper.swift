@@ -129,10 +129,22 @@ func killLeakStates(tunnel: String?, interfaces: [RawInterface], endpoints: [Str
     let listed = runCommand("/sbin/pfctl", ["-ss"])
     if listed.status != 0 { return "KS:firewallError" }
     let pairs = leakPairs(states: parsePfStates(listed.output), context: context)
+    killStatePairs(pairs)
+    return nil
+}
+
+func resetStaleEndpointStates(tunnel: String?, endpoints: [String]) -> String? {
+    let listed = runCommand("/sbin/pfctl", ["-ss"])
+    if listed.status != 0 { return "KS:firewallError" }
+    let pairs = staleEndpointPairs(states: parsePfStates(listed.output), tunnel: tunnel, endpoints: Set(endpoints))
+    killStatePairs(pairs)
+    return nil
+}
+
+private func killStatePairs(_ pairs: [(String, String)]) {
     for pair in pairs.prefix(40) {
         _ = runCommand("/sbin/pfctl", ["-k", pair.0, "-k", pair.1])
     }
-    return nil
 }
 
 final class Controller {
@@ -288,6 +300,7 @@ final class Controller {
             } else {
                 appliedRules = rules
                 note("rules \(decision.vpnState.rawValue) \(decision.tunnel ?? "no-tunnel")")
+                _ = resetStaleEndpointStates(tunnel: decision.tunnel, endpoints: config.endpoints)
             }
         }
         var loaded = anchorLoaded()

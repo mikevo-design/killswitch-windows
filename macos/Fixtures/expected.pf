@@ -1,11 +1,18 @@
 # Kill Switch anchor com.apple/killswitch. Loaded only into that anchor.
+# Server exceptions are not tied to an interface: the VPN may bind its upstream
+# socket to a physical NIC while the routing table sends that address via the tunnel.
 pass quick on lo0 all no state
+pass in quick inet proto tcp from 203.0.113.42 to any flags any keep state
+pass out quick inet proto tcp from any to 203.0.113.42 flags any keep state
+pass in quick inet proto udp from 203.0.113.42 to any keep state
+pass out quick inet proto udp from any to 203.0.113.42 keep state
+pass in quick inet proto icmp from 203.0.113.42 to any keep state
+pass out quick inet proto icmp from any to 203.0.113.42 keep state
 pass out quick on utun4 all no state
 pass out quick inet proto udp from any port 68 to any port 67 no state
 pass out quick inet6 proto udp from any port 546 to any port 547 no state
 block drop out quick proto tcp to any port 53
 block drop out quick proto udp to any port 53
-pass out quick inet to 203.0.113.42 no state
 pass out quick inet to 169.254.0.0/16 no state
 pass out quick inet to 224.0.0.0/4 no state
 pass out quick inet to 255.255.255.255 no state
